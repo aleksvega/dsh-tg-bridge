@@ -23,21 +23,10 @@ import { contextFill, contextRow, contextUsed } from './context-meter.mjs';
 import { modelOf, windowOf } from '../control/models.mjs';
 import { usageCost, usd, priceOf } from '../model/cost.mjs';
 import { loadPrices } from '../model/price-cache.mjs';
+import { createGenerationClock, speedOf } from './speed.mjs';
 
-/**
- * Average generation speed of a turn, in tokens per second, or 0 when unknown.
- *
- * Output tokens over wall time, not over "time spent generating": the bridge
- * sees one stream and cannot separate thinking from tool calls, and the honest
- * question the number answers is "is this turn moving", not "how fast is the
- * provider". A turn younger than a couple of seconds says nothing — one token
- * in one second is not a measurement.
- */
-export function speedOf(outputTokens, ms) {
-  if (!Number.isFinite(outputTokens) || outputTokens <= 0) return 0;
-  if (!Number.isFinite(ms) || ms < 3000) return 0;
-  return Math.round(outputTokens / (ms / 1000));
-}
+// Re-exported because the runner reads the speed of a finished turn from here.
+export { speedOf };
 
 /**
  * One editable status message per turn.
@@ -69,6 +58,10 @@ export async function startProgress(chatId, threadId, lang = config.lang || 'en'
   // `totalTokens` is the provider's own sum of the prompt it just sent, which is
   // exactly the context size; the two parts are kept for the cache line.
   const usage = { inputTokens: 0, cacheReadTokens: 0, totalTokens: 0, outputTokens: 0, outputTotal: 0 };
+  // Time spent generating, not turn time: tools and provider silence are the
+  // turn's work, not the model's, and counting them made a 121 tok/s stream read
+  // as two (see `speed.mjs`).
+  const clock = createGenerationClock();
   // The window this topic's model actually runs with, read once: it cannot
   // change mid-turn, and a file read on every edit would be silly. Zero means
   // the profile declares no window, and then the meter says nothing at all.
@@ -207,11 +200,10 @@ export async function startProgress(chatId, threadId, lang = config.lang || 'en'
           : t(lang, 'bridge.progress.topicId', { n: threadId }))
         : '',
       seconds: Math.round((Date.now() - started) / 1000),
-      // How fast this turn is actually generating, in tokens per second. The
-      // number is the turn's average — output tokens over wall time — because
-      // that is what "долго" means to the reader: a slow provider and a turn
-      // that spends its minutes in tools look identical without it.
-      speed: speedOf(usage.outputTotal, Date.now() - started),
+      // How fast this turn is generating, in tokens per second, over the time it
+      // spent generating: tools and provider silence are not generation, and
+      // counting them made a fast turn look broken.
+      speed: speedOf(usage.outputTotal, clock.ms()),
       final,
       steps,
       thoughts,
@@ -420,10 +412,14 @@ export async function startProgress(chatId, threadId, lang = config.lang || 'en'
           if (event.usage.outputTokens !== usage.outputTokens) usage.outputTotal += event.usage.outputTokens;
           usage.outputTokens = event.usage.outputTokens;
         }
+        // The step that produced these tokens is done generating: from here the
+        // turn is back in tools, and that time must not count against the model.
+        clock.stepDone();
         schedule();
         return;
       }
       if (event.type === 'status' && event.phase === 'step_start') {
+        clock.stepStart();
         schedule();
         return;
       }
