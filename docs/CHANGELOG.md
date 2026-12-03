@@ -1,5 +1,21 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.2
+
+- **A note goes to the turn that wrote it, not to the folder.** `say.mjs` gained
+  `--to <file>`: the bridge puts this turn's own note file into the prompt, and the
+  flag outranks the environment and the marker. A tool shell does not inherit the
+  bridge's env, so the marker of the turn running in this folder was the only
+  fallback — and in a workspace shared by every topic that never ran `/cd`, two
+  turns make it a guess. The line then died with `no target`: a 💭 that never lands
+  looks exactly like an agent that had nothing to say, so the loss was silent. With
+  a single foreign marker it landed in that topic's card instead. A path outside the
+  notes folder is now refused, never written.
+- **The card's speed is tokens over generation time.** It divided by the whole turn,
+  so a turn that spent four minutes in tool calls and forty seconds generating read
+  as 3 tok/s. The number now counts generation only: 100–121 tok/s on a clean turn
+  instead of 19.
+
 ## 1.55.1
 
 - **A voice note is echoed whole.** The transcript always reached the model in
