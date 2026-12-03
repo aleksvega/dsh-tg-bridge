@@ -7,8 +7,14 @@
 //
 //   node say.mjs --steer <job-id> "text"
 //   node say.mjs --chat <chat-id> [--thread <id>] "text"
-//   node say.mjs --thought "short note"   (no ids needed)
-//   node say.mjs --note "short sentence"  (a real chat message, no ids needed)
+//   node say.mjs --thought "short note" [--to <file>]
+//   node say.mjs --note "short sentence" [--to <file>]
+//
+// `--to` is the note file the turn was given, and it is the only address that
+// cannot be wrong: the file name carries the chat and the topic. Without it
+// `--thought` falls back to the env the bridge exported, then to the marker of
+// the turn running in this folder — and two turns in one folder make that a
+// guess, which is how a line about a ship ends up in the iPhone topic.
 //
 // `--thought` is a note inside the progress message. `--note` is a real chat
 // message: use it for what the person must know now (a release shipped, a cause
@@ -21,7 +27,7 @@
 // written, which suppresses the bridge's fallback line.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 
 const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh');
 // A second bridge instance keeps its state in its own folder (`DSH_TG_HOME`,
@@ -53,24 +59,32 @@ function jobOf(id) {
 }
 
 function usage() {
-  console.error('usage: node say.mjs --steer <id> "text" | --chat <id> [--thread <id>] "text" | --thought "text" | --note "text"');
+  console.error('usage: node say.mjs --steer <id> "text" | --chat <id> [--thread <id>] "text" | --thought "text" [--to <file>] | --note "text" [--to <file>]');
   process.exit(2);
 }
 
 function parse(argv) {
-  const out = { chatId: 0, threadId: 0, steer: '', thought: false, text: '' };
+  const out = { chatId: 0, threadId: 0, steer: '', thought: false, to: '', text: '' };
   const rest = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--steer') out.steer = argv[++i] || '';
     else if (arg === '--chat') out.chatId = Number(argv[++i] || 0);
     else if (arg === '--thread') out.threadId = Number(argv[++i] || 0);
+    else if (arg === '--to') out.to = argv[++i] || '';
     else if (arg === '--thought') out.thought = true;
     else if (arg === '--note') out.note = true;
     else rest.push(arg);
   }
   out.text = rest.join(' ').trim();
   return out;
+}
+
+/** Whether `file` sits inside `dir`: the only place a note may be written. */
+function isInside(dir, file) {
+  const root = resolve(dir);
+  const target = resolve(file);
+  return target === root || target.startsWith(root + sep);
 }
 
 function activeThoughtFile() {
@@ -194,13 +208,28 @@ async function main() {
   // much they are facts: the flags, the env the bridge exported, and the marker
   // it wrote for whichever turn is running in this folder.
   const marker = activeMarker();
-  if (!args.steer && !args.chatId && !Number(process.env.DSH_TG_CHAT || 0) && !activeThoughtFile() && !marker) {
-    console.error('no target: pass --steer/--chat, or run inside a turn (env DSH_TG_THOUGHT, or the bridge\'s active marker for this folder)');
+  if (!args.steer && !args.chatId && !args.to && !Number(process.env.DSH_TG_CHAT || 0) && !activeThoughtFile() && !marker) {
+    console.error('no target: pass --steer/--chat/--to, or run inside a turn (env DSH_TG_THOUGHT, or the bridge\'s active marker for this folder)');
     process.exit(7);
   }
 
   let chatId = args.chatId || Number(process.env.DSH_TG_CHAT || 0);
   let threadId = args.threadId || Number(process.env.DSH_TG_THREAD || 0);
+  // The turn knows exactly where its notes belong, so `--to` outranks every
+  // guess below: a folder shared by forty topics is not an address, and two
+  // turns in one folder are indistinguishable by working directory alone.
+  const to = (args.to || '').trim();
+  if (to) {
+    if (!isInside(THOUGHTS, to)) {
+      console.error(`--to must point inside ${THOUGHTS}`);
+      process.exit(8);
+    }
+    const named = (to.split(/[\\/]/).pop() || '').match(/^(\d+)_(\d+)_/);
+    if (named) {
+      if (!chatId) chatId = Number(named[1]);
+      if (!threadId) threadId = Number(named[2]);
+    }
+  }
   let jobPath = '';
   // Tool shells do not inherit the bridge's env, so fall back to the marker of
   // the turn running here, then to the file named by the thought env.
@@ -233,7 +262,7 @@ async function main() {
   if (!chatId) usage();
 
   if (args.thought) {
-    const explicit = (process.env.DSH_TG_THOUGHT || '').trim() || (marker?.thought || '');
+    const explicit = to || (process.env.DSH_TG_THOUGHT || '').trim() || (marker?.thought || '');
     const own = explicit && explicit.split(/[\\/]/).pop()?.startsWith(`${chatId}_${threadId || 0}_`)
       ? explicit
       : '';

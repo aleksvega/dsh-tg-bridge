@@ -333,15 +333,15 @@ ${helpLines((k, vars) => t(lang, k, vars)).join('\n')}`,
   // topic (what older tools and the panel read) pointing at this turn's file.
   const turnId = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
   const thoughtFile = join(THOUGHT_DIR, `${chatId}_${threadId || 0}_${turnId}.jsonl`);
-  // The alias is the plain topic name too; it is written as the turn's file so
-  // a reader that never heard of DSH_TG_THOUGHT still finds this turn's notes.
+  // A stable alias still points here for a reader that never heard of the env.
   const thoughtEnv = { DSH_TG_THOUGHT: thoughtFile };
   // In `chat` mode every 💭 line is also posted as its own message, so the
   // prompt has to say that out loud: a line written for a small grey card reads
   // differently when it lands in the chat as a message of its own.
   const notesMode = reasoningMode(state, config, key);
   if (notesMode !== 'off') {
-    const prompt = t(lang, 'prompt.reasoning', { say: SAY });
+    // `--to` in the prompt is the only address that is always this turn's file.
+    const prompt = t(lang, 'prompt.reasoning', { say: SAY, to: thoughtFile });
     const note = notesMode === 'chat' ? `\n\n${t(lang, 'prompt.reasoningChat')}` : '';
     text = `${prompt}${note}\n\n---\n\n${text}`;
   }

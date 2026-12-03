@@ -130,3 +130,64 @@ test('the preamble points at the bridge\'s say.mjs, not at the state folder', ()
   assert.ok(!/join\(DIR, 'say\.mjs'\)/.test(source), 'the preamble must take SAY from core/paths.mjs');
   assert.match(source, /import \{[^}]*\bSAY\b[^}]*\} from '\.\.\/core\/paths\.mjs'/);
 });
+
+// Two turns in one folder is a normal Tuesday: the default workspace is shared
+// by every topic that never called `/cd`. The marker alone cannot tell whose
+// card is whose, so it refuses — and the line is lost, silently. The bridge now
+// puts the turn's own file in the prompt, and `--to` outranks the marker.
+function secondMarker(dir, chatId, threadId) {
+  writeFileSync(join(dir, 'tg-bridge', 'active', `extra-${threadId}.json`), JSON.stringify({
+    pid: process.pid,
+    key: `${chatId}:${threadId}`,
+    chatId,
+    threadId,
+    cwd: process.cwd(),
+    thought: join(dir, 'tg-bridge', 'thoughts', `${chatId}_${threadId}_t9.jsonl`),
+  }), 'utf8');
+}
+
+test('two turns in one folder leave the marker useless, and that is a refusal', () => {
+  const dir = home({ marker: { chatId: 111, threadId: 222 } });
+  secondMarker(dir, 111, 333);
+  const res = run(dir, ['--thought', 'whose card is this']);
+  assert.equal(res.status, 7, 'without an address the guess must stay a refusal');
+  assert.match(res.stderr, /no target/);
+});
+
+test('the path from the prompt wins over two live turns in the same folder', () => {
+  const dir = home({ marker: { chatId: 111, threadId: 222 } });
+  secondMarker(dir, 111, 333);
+  const target = join(dir, 'tg-bridge', 'thoughts', '111_222_t7.jsonl');
+  const res = run(dir, ['--thought', 'this one is mine', '--to', target]);
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(readFileSync(target, 'utf8').trim().split('\n').at(-1).includes('this one is mine'), true);
+});
+
+test('a path outside the notes folder is refused, not written', () => {
+  const dir = home({ marker: { chatId: 111, threadId: 222 } });
+  const outside = join(dir, 'not-notes.jsonl');
+  const res = run(dir, ['--thought', 'escape', '--to', outside]);
+  assert.equal(res.status, 8);
+  assert.match(res.stderr, /inside/);
+  assert.ok(!existsSync(outside), 'nothing may be written outside the notes folder');
+});
+
+test('--to alone names the topic, so no other flag is needed', () => {
+  const dir = home({});
+  const target = join(dir, 'tg-bridge', 'thoughts', '111_222_t8.jsonl');
+  const res = run(dir, ['--thought', 'no flags but the path', '--to', target]);
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(res.stdout.trim(), target);
+});
+
+test('the prompt carries the path in every locale, and the bridge passes it', () => {
+  for (const lang of ['ru', 'en', 'zh']) {
+    const text = readFileSync(new URL(`../i18n/${lang}/core.mjs`, import.meta.url), 'utf8');
+    const line = text.split('\n').find((row) => row.includes("'prompt.reasoning'"));
+    assert.ok(line, `${lang} has the note prompt`);
+    assert.match(line, /--thought "\.\.\." --to "\{to\}"/, `${lang} names the file for --thought`);
+    assert.match(line, /--note "\.\.\." --to "\{to\}"/, `${lang} names the file for --note`);
+  }
+  const source = readFileSync(new URL('../chat/handle-message.mjs', import.meta.url), 'utf8');
+  assert.match(source, /'prompt\.reasoning', \{ say: SAY, to: thoughtFile \}/, 'the turn passes its own file');
+});
