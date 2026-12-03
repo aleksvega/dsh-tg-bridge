@@ -8,7 +8,13 @@
 import { mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const MAX_TASKS = 30;
+// Open work only; ticked entries are history and are bounded by MAX_LINES
+// instead. It was 30, and a live goal kept hitting it: a checklist of a hundred
+// steps then had nowhere to put the next discovery, so `add` was refused and the
+// work went unwritten. Fifty open steps is more than one turn can hold in mind
+// and more than a week of a long goal needs, so it stops the list sprawling
+// without stopping it.
+export const MAX_TASKS = 50;
 // Total lines kept, ticked ones included. This was 60, and it dropped the two
 // oldest ticked tasks the moment a month-long goal took one more: finished work
 // vanished from a list the person had been reading daily, and nothing said so.

@@ -106,8 +106,8 @@ test('ticked history survives past sixty lines, where it used to be cut', () => 
   // seventy, ticked ones first among them.
   const state = {};
   setGoal(state, KEY, 'long project');
-  // One at a time, ticked as it goes: the open-task cap is 30, so a list of
-  // seventy is only reachable when most of it is finished work.
+  // One at a time, ticked as it goes: the cap counts open work, so a list of
+  // seventy is only reachable when most of it is finished.
   for (let i = 0; i < 70; i += 1) {
     addTask(state, KEY, `step ${i + 1}`);
     if (i < 69) doneTask(state, KEY, i + 1);
@@ -115,4 +115,14 @@ test('ticked history survives past sixty lines, where it used to be cut', () => 
   assert.equal(goalOf(state, KEY).tasks.length, 70);
   assert.equal(goalOf(state, KEY).tasks[0].text, 'step 1', 'the first ticked task is still there');
   assert.equal(addTask(state, KEY, 'step 71'), 71, 'and the list still grows');
+});
+
+test('fifty open steps fit, the fifty-first does not', () => {
+  // Pinned because the person asked for fifty by name: thirty was reached in a
+  // real goal, and every further task was refused with one log line nobody reads.
+  assert.equal(MAX_TASKS, 50);
+  const state = {};
+  setGoal(state, KEY, 'wide goal');
+  for (let i = 0; i < 50; i += 1) assert.equal(addTask(state, KEY, `open ${i + 1}`), i + 1);
+  assert.equal(addTask(state, KEY, 'the fifty-first'), null);
 });
