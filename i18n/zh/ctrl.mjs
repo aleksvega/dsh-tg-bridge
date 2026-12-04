@@ -288,6 +288,7 @@ export default {
   'ctrl.app.startFailed': '无法启动 DSH —— 请手动检查。',
   'ctrl.app.restarting': '正在重启 DSH（pid {pids} = {exe}）…',
   'ctrl.app.stuck': '进程未因 taskkill 结束 —— DSH 似乎防止被终止。重启未执行。',
+  'ctrl.app.stuckWhy': '进程未结束：{why}。重启未执行 —— 若是拒绝访问，说明应用以更高权限启动，请手动关闭后正常启动。',
   'ctrl.app.noExe': '找不到 {exe} —— 请手动启动。',
   'ctrl.app.restarted': 'DSH 已重启：新 pid {pids}',
   'ctrl.app.notUp': 'DSH 已关闭但没有起来 —— 请手动启动。',

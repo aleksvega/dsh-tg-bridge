@@ -31,7 +31,7 @@ import { isNewer, pluginInfo, rowLine, searchPlugins } from '../chat/plugin-sear
 import { COMMAND_ALIASES, CONTROL_COMMANDS, DOCUMENTED_COMMANDS } from '../chat/commands-registry.mjs';
 import { APP, CLI_JS, DSH_CMD, DSH_HOME, DIR, EXE, HOME, LOG, PROFILES, RESTART_NOTICE, THOUGHT_DIR } from '../core/paths.mjs';
 import { read, readJson, patchPath, pkgPath, OVERLAY_MARK, modelsOf, modelOf, windowOf, modelIndent, depthOf, modelsReport, setModel, disabledIds, setDisabled, writePatch } from './models.mjs';
-import { listPids, waitForExit, waitForStart, pluginsOf, bundleRowIds, addBundle, removeBundle, createProfile, dshPlugin } from './plugins.mjs';
+import { listPids, waitForExit, waitForStart, forgetPids, pluginsOf, bundleRowIds, addBundle, removeBundle, createProfile, dshPlugin } from './plugins.mjs';
 import { cwdSlug, bareId, stamp, recentSessions, sessionTitle } from './sessions.mjs';
 import { agentsOf, fleetOf, patchRows, skillsOf, AGENTS, PERSONA_HEADING, soulOf, setSoul } from './agents.mjs';
 import { fmt, AGENTSETS, agentset, agentsetOf, profileRowOf, bindAgentset, agentsetCard, agentsetKeyboard } from './agentsets.mjs';
@@ -156,14 +156,25 @@ export async function handleBridgeCommands(ctx) {
       // profile, or an instance started after this list was read — and the message
       // above promised the pids it lists, not every window on the machine.
       const kill = (pid) => new Promise((resolve) => {
-        spawn('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, detached: true })
-          .on('close', resolve)
-          .on('error', resolve);
+        // The answer is kept: taskkill says *why* it could not do the job
+        // ("Access is denied", "No such process"), and the old code threw it
+        // away and then reported every refusal as "DSH is protected".
+        let out = '';
+        const child = spawn('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, detached: true });
+        child.stdout?.on('data', (chunk) => { out += chunk; });
+        child.stderr?.on('data', (chunk) => { out += chunk; });
+        child.on('close', (code) => resolve({ pid, code, out: out.trim() }))
+          .on('error', (error) => resolve({ pid, code: -1, out: error.message }));
       });
-      await Promise.all(before.map(kill));
+      const kills = await Promise.all(before.map(kill));
+      forgetPids();
       const gone = await waitForExit(before, 12000);
       if (!gone) {
-        say(t(lang, 'ctrl.app.stuck'));
+        // First refusal that named a reason, without the taskkill prefix.
+        const why = kills
+          .map((r) => r.out.replace(/^ERROR:\s*/i, '').replace(/\s+/g, ' ').trim())
+          .find(Boolean) || '';
+        say(why ? t(lang, 'ctrl.app.stuckWhy', { why }) : t(lang, 'ctrl.app.stuck'));
         return true;
       }
       if (!existsSync(EXE)) {

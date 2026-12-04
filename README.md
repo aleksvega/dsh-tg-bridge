@@ -587,8 +587,9 @@ The reasoning block itself is model output; `/thoughts` is what reads it back:
 - `/thoughts file` — the **whole** last turn as `reasoning-<date>-file.md`, sent as a document
   (a five-hour turn is tens of thousands of characters, which no chat message can hold);
 - `/thoughts all` — every turn of the session in one file (a long session is a couple of MB);
-- `/thoughts off` / `on` — keep the block out of the turn panel (the panel then shows
-  `🧠 Размышления · N · /thoughts file`) or bring it back.
+- `/thoughts off` / `on` — the panel shows a counter (`🧠 Размышления · N · /thoughts file`) by
+  default, because the thinking text is model output in whatever language the model thinks in —
+  usually English, in a Russian topic. `on` brings the text back, `off` keeps the counter.
 
 The log is built from the session file on demand, so nothing is duplicated while a turn runs.
 Files land in `~/.dsh/tg-bridge/thoughts/` and older ones are pruned after a week.

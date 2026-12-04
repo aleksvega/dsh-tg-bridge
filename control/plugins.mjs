@@ -9,18 +9,61 @@ import { PROFILES } from '../core/paths.mjs';
 import { dshLaunch } from '../core/dsh-launch.mjs';
 
 import { read, readJson, pkgPath, disabledIds } from './models.mjs';
-/** Live DSH app PIDs (empty when the app is not running). */
+/**
+ * Is this command line the desktop app rather than a headless turn?
+ *
+ * Both are the same executable: every turn the bridge runs is
+ * `DeepSeek Harness.exe --expose-internals …/cli.js --profile headless …`, a
+ * child of the bridge itself. Matching on the image name alone therefore made
+ * `/app restart` list the running turns as "the app": the card promised to
+ * restart pid X, Y, Z where two of them were somebody's work in progress, and
+ * killing them would have ended turns the person never asked to stop. The
+ * profile flag is the only difference that is always there.
+ */
+export function isAppProcess(commandLine) {
+  // A process whose command line could not be read (an elevated app denies it)
+  // has no flag at all: it counts as the app, which is the safe way round —
+  // listing a turn by mistake would kill work, the reverse only reports "stuck".
+  return !/--profile[=\s]+headless\b/i.test(String(commandLine || ''));
+}
+
+/** PIDs whose command line is not a headless turn, from `pid<TAB>command line`. */
+export function appPidsFrom(table) {
+  return String(table || '')
+    .split(/\r?\n/)
+    .map((line) => /^(\d+)\t(.*)$/.exec(line.trim()))
+    .filter(Boolean)
+    .filter((m) => isAppProcess(m[2]))
+    .map((m) => Number(m[1]));
+}
+
+/**
+ * Live DSH app PIDs (empty when the app is not running).
+ *
+ * The query is a PowerShell CIM read, not `tasklist`: the command line is what
+ * tells the app from a turn, and `tasklist` does not show it. It costs ~500 ms,
+ * so the answer is kept for two seconds — `waitForExit` polls, and a restart
+ * that asks the same question ten times should not pay for it ten times.
+ */
+let pidCache = { at: 0, pids: [] };
+
+/** Forget the cached PIDs; a command that killed something calls this. */
+export function forgetPids() {
+  pidCache = { at: 0, pids: [] };
+}
+
 export function listPids() {
+  if (process.platform !== 'win32') return [];
+  if (Date.now() - pidCache.at < 2000) return pidCache.pids;
   try {
-    const r = spawnSync('tasklist', ['/FI', 'IMAGENAME eq DeepSeek Harness.exe', '/NH', '/FO', 'CSV'], {
+    const script = "Get-CimInstance Win32_Process -Filter \"Name='DeepSeek Harness.exe'\" | "
+      + 'ForEach-Object { "$($_.ProcessId)`t$($_.CommandLine)" }';
+    const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
       windowsHide: true,
       encoding: 'utf8',
     });
-    return (r.stdout || '')
-      .split(/\r?\n/)
-      .map((line) => /^"DeepSeek Harness\.exe","(\d+)"/.exec(line.trim()))
-      .filter(Boolean)
-      .map((m) => Number(m[1]));
+    pidCache = { at: Date.now(), pids: appPidsFrom(r.stdout) };
+    return pidCache.pids;
   } catch {
     return [];
   }

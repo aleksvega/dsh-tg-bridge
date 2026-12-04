@@ -100,6 +100,27 @@ export function reasoningMode(state, config, key = '') {
 }
 
 /**
+ * Is this note written in a language other than the topic's?
+ *
+ * A note is forwarded to the chat as its own message, and a model that thinks
+ * in English writes its note in English too: the person reading Russian then
+ * gets a line of English between two Russian ones and cannot tell whether it
+ * was meant for them. The check is deliberately crude — it counts letters, not
+ * words — because its only job is to catch a wholly foreign line: a mixed line
+ * like "0.100.0: сборщик в своём слое lib/build" is this topic's language with
+ * code inside it, and must pass. Short lines are not judged at all: "ok" has no
+ * language, and dropping it would lose a real step.
+ */
+export function foreignNote(text, lang = 'en') {
+  if (lang !== 'ru' && lang !== 'zh') return false;
+  const value = String(text || '');
+  const letters = value.match(/\p{L}/gu) || [];
+  if (letters.length < 12) return false;
+  const mine = (value.match(lang === 'ru' ? /[\u0400-\u04FF]/g : /[\u3400-\u9FFF]/g) || []).length;
+  return mine / letters.length < 0.35;
+}
+
+/**
  * The last `limit` note texts across `files`, written at or after `since`.
  *
  * `since` is the turn's start time: it is what separates "this turn said X" from

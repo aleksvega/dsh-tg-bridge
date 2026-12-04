@@ -14,7 +14,7 @@ import { tg } from '../chat/telegram.mjs';
 import { topicName } from '../chat/topics.mjs';
 import { t } from '../core/i18n.mjs';
 import { addStep, isSubagentTool, progressPanel, stepLine, subagentStep } from '../chat/panel.mjs';
-import { reasoningMode, thoughtRows } from '../chat/notes.mjs';
+import { foreignNote, reasoningMode, thoughtRows } from '../chat/notes.mjs';
 import { cardBlocks } from './card.mjs';
 import { FILES_CAP, finalKeyboard, turnFiles } from './files.mjs';
 import { cardPin } from '../profile/settings-card.mjs';
@@ -133,7 +133,9 @@ export async function startProgress(chatId, threadId, lang = config.lang || 'en'
       }
       return;
     }
-    const rows = thoughtRows([notes, topicNotes], started);
+    const rows = thoughtRows([notes, topicNotes], started)
+      // A foreign line stays in the log file, out of both surfaces.
+      .filter((row) => !foreignNote(row.text, lang));
     if (mode === 'chat') {
       for (const row of rows) {
         if (row.at < chatFrom) continue;
@@ -208,9 +210,9 @@ export async function startProgress(chatId, threadId, lang = config.lang || 'en'
       steps,
       thoughts,
       thinking: thinkingParts.join('\n\n'),
-      // `/thoughts off` keeps the block out of the chat and leaves the counter;
-      // the log itself is a file the command sends on demand.
-      reasoning: state.thinkBlock?.[panelKey] === 'counter' ? 'counter' : 'block',
+      // The model thinks in its own language — usually English — so the text is
+      // opt-in: `/thoughts on`. The default keeps the step counter only.
+      reasoning: state.thinkBlock?.[panelKey] === 'block' ? 'block' : 'counter',
       task,
       chip,
       context,
@@ -441,7 +443,8 @@ export async function startProgress(chatId, threadId, lang = config.lang || 'en'
       // to happen at the end too.
       if (reasoningMode(state, config, panelKey) !== 'off') {
         try {
-          const rows = thoughtRows([notes, topicNotes], started);
+          const rows = thoughtRows([notes, topicNotes], started)
+            .filter((row) => !foreignNote(row.text, lang));
           const merged = rows.slice(-2).map((row) => row.text);
           if (merged.join('\n') !== thoughts.join('\n')) thoughts = merged;
         } catch {

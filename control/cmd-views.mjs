@@ -354,8 +354,10 @@ export async function handleViewCommands(ctx) {
 
       if (mode === 'off' || mode === 'on') {
         state.thinkBlock = state.thinkBlock || {};
+        // `on` now names the text explicitly: the default is the counter, so
+        // deleting the key would turn the block off instead of on.
         if (mode === 'off') state.thinkBlock[key] = 'counter';
-        else delete state.thinkBlock[key];
+        else state.thinkBlock[key] = 'block';
         ctx.saveState?.();
         say(t(lang, mode === 'off' ? 'ctrl.thoughts.off' : 'ctrl.thoughts.on'));
         return true;

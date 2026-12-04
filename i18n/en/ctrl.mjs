@@ -288,6 +288,7 @@ export default {
   'ctrl.app.startFailed': 'Could not start DSH — check it by hand.',
   'ctrl.app.restarting': 'Restarting DSH (pid {pids} = {exe})…',
   'ctrl.app.stuck': 'The process survived taskkill — DSH looks protected from termination. Restart skipped.',
+  'ctrl.app.stuckWhy': 'The process survived: {why}. Restart skipped — if that is access denied, the app was started with higher rights: close it by hand and start it normally.',
   'ctrl.app.noExe': 'Could not find {exe} — start it by hand.',
   'ctrl.app.restarted': 'DSH restarted: new pid {pids}',
   'ctrl.app.notUp': 'DSH is closed but did not come up — start it by hand.',

@@ -1,5 +1,30 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.3
+
+- **The chat stops carrying the model's own language.** Two surfaces leaked it.
+  The card's reasoning block showed the raw thinking text by default — always in
+  whatever language the model thinks in, usually English — so a Russian topic got
+  a page of English on every turn; the default is now the step counter, and
+  `/thoughts on` names the text explicitly (before, it deleted the key and now
+  would have meant the same as off). And a 💭 note written in another language is
+  no longer forwarded as its own message or shown in the card: the filter counts
+  letters, so a Russian line with code inside it ("0.100.0: сборщик в своём слое
+  lib/build") still passes while a wholly English line is dropped. The note stays
+  in the log file. A note shorter than twelve letters is never judged — "ok" has
+  no language.
+- **`/app restart` no longer calls a running turn "the app".** Every turn is the
+  same executable with `--profile headless`, a child of the bridge, so the image
+  name match listed turns as app processes: the card promised pids whose death
+  would have ended somebody's work. The app is now what has no headless flag —
+  a process whose command line cannot be read (an elevated app) still counts as
+  the app, which is the safe way round.
+- **The refusal says why.** `taskkill`'s own answer was thrown away, so every
+  refusal read as "DSH looks protected from termination" — the real cause was
+  usually access denied, because an app started by a Highest-level bridge task
+  runs with higher rights than the bridge that later tries to kill it. The card
+  now quotes the reason and says what to do about it.
+
 ## 1.55.2
 
 - **A note goes to the turn that wrote it, not to the folder.** `say.mjs` gained

@@ -8,6 +8,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { zstdCompressSync } from 'node:zlib';
+import { foreignNote } from '../chat/notes.mjs';
 
 const home = mkdtempSync(join(tmpdir(), 'dsh-thoughts-'));
 process.env.DSH_HOME = home;
@@ -103,6 +104,19 @@ test('/thoughts off hides the block and /thoughts on brings it back', async () =
   await handleControl(ctx);
   assert.equal(ctx.state.thinkBlock['1:2'], 'counter');
   await handleControl({ ...ctx, arg: 'on', text: '/thoughts on' });
-  assert.equal(ctx.state.thinkBlock['1:2'], undefined);
+  // The counter is the default, so "on" has to name the text: deleting the key
+  // would fall back to the counter and the command would do nothing.
+  assert.equal(ctx.state.thinkBlock['1:2'], 'block');
   assert.match(sent.join('\n'), /выключен[\s\S]*снова/);
+});
+
+test('a note in another language never reaches the card or the chat', () => {
+  assert.equal(foreignNote('Running the whole suite to see what breaks', 'ru'), true);
+  assert.equal(foreignNote('Собираю тесты и проверяю, что сломалось', 'ru'), false);
+  // Code inside a Russian line is not a foreign line.
+  assert.equal(foreignNote('0.100.0: сборщик в своём слое lib/build, дубль удалён', 'ru'), false);
+  assert.equal(foreignNote('Проверил: всё зелёное', 'ru'), false);
+  // Short notes have no language to judge, and English topics judge nothing.
+  assert.equal(foreignNote('ok', 'ru'), false);
+  assert.equal(foreignNote('Running the whole suite', 'en'), false);
 });
