@@ -25,3 +25,11 @@ test('the CIM table keeps the app rows and drops the turn rows', () => {
   assert.deepEqual(appPidsFrom(table), [10472, 6192]);
   assert.deepEqual(appPidsFrom(''), []);
 });
+
+test('a pid with an unreadable command line is still the app', () => {
+  // PowerShell prints "pid\t" and the trailing tab does not survive trim; an
+  // elevated app denies the command line, and that is precisely the case the
+  // restart has to handle — dropping it would start a second copy.
+  assert.deepEqual(appPidsFrom('19264\t'), [19264]);
+  assert.deepEqual(appPidsFrom('19264'), [19264]);
+});

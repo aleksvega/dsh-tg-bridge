@@ -31,7 +31,9 @@ export function isAppProcess(commandLine) {
 export function appPidsFrom(table) {
   return String(table || '')
     .split(/\r?\n/)
-    .map((line) => /^(\d+)\t(.*)$/.exec(line.trim()))
+    // The tab is optional on purpose: PowerShell prints "pid\t" with an empty
+    // command line, and trimming kills the tab — a bare pid is still the app.
+    .map((line) => /^(\d+)(?:\t(.*))?$/.exec(line.trim()))
     .filter(Boolean)
     .filter((m) => isAppProcess(m[2]))
     .map((m) => Number(m[1]));

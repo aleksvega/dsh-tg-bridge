@@ -1,5 +1,15 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.4
+
+- **A pid whose command line cannot be read is still the app.** 1.55.3 read the
+  table as `pid<TAB>command line`, and PowerShell prints the tab alone when the
+  line is denied — which is exactly the elevated-app case the restart exists to
+  explain. The tab did not survive `trim`, the row failed to parse, the pid
+  vanished, and `/app restart` would have called the app "not running" and
+  launched a second copy. A bare pid now counts as the app, with a test for both
+  spellings.
+
 ## 1.55.3
 
 - **The chat stops carrying the model's own language.** Two surfaces leaked it.
