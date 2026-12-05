@@ -420,12 +420,12 @@ ${helpLines((k, vars) => t(lang, k, vars)).join('\n')}`,
   await progress.finish(result);
   if (rememberRuns(state, key, progress.subagentRuns?.() ?? []).length) saveState();
 
-  // Never move a topic onto a different session once it has one. A retry that
-  // fell back to a fresh session (busy write handle, stale id) is reported in
-  // the reply, but persisting it would silently fork the conversation and drop
-  // the project context the next message depends on.
+  // A retry that fell back to a fresh session (busy write handle, stale id) is
+  // reported in the reply, because persisting it would silently fork the
+  // conversation. The one exception is a branch whose reasoning level cannot be
+  // changed: it stays broken forever, so the new branch replaces it.
   if (result.sessionId && !result.error) {
-    if (!sessionAtStart) {
+    if (!sessionAtStart || result.sessionReset) {
       state.sessions[key] = result.sessionId;
       saveState();
     } else if (result.sessionId !== sessionAtStart) {

@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   CHANNEL_DOWN, CONTEXT_OVERFLOW, EFFORT_UNSUPPORTED, FALLBACK_TRIGGERS, QUOTA_LIKE, REFUSAL_BUDGET, ROUTE_REJECTS,
-  STREAM_BUDGET, STREAM_CUT, exhausted, failureFamily, labelOf, liveChain,
+  STREAM_BUDGET, STREAM_CUT, effortNeedsFreshSession, exhausted, failureFamily, labelOf, liveChain,
 } from "../model/fallback.mjs";
 
 test("a busy provider and a dead balance both start the chain", () => {
@@ -188,6 +188,20 @@ test("a level the model does not declare is fixed on the same route, never switc
   assert.equal(EFFORT_UNSUPPORTED.test(line), true, "the failure must be recognisable");
   assert.equal(failureFamily(line), "", "not a route fault: no switch may start here");
   assert.equal(FALLBACK_TRIGGERS.test(line), false, "the walk must not treat it as a reason to move on");
+});
+
+test("a level the profile no longer carries is left behind with its branch", () => {
+  // Measured 05.12.2026 on opencode-go/deepseek-v4.1-flash: the topic's session
+  // recorded `max` when it started, the model stopped taking reasoning levels at
+  // all, and writing each of the seven levels into the profile changed nothing —
+  // the refusal named `high` every time. The same profile answered in a new
+  // session, so the level lives in the branch: once the profile is cleared and
+  // the refusal stands, only a new branch can run.
+  const line = 'dsh: UNSUPPORTED_REASONING_EFFORT: provider "opencode-go" '
+    + 'model "opencode-go/deepseek-v4.1-flash" does not support reasoning effort "high"';
+  assert.equal(effortNeedsFreshSession(line, "session-2f0bc239"), true, "a poisoned branch must be replaced");
+  assert.equal(effortNeedsFreshSession(line, ""), false, "a fresh branch has no level to repair");
+  assert.equal(effortNeedsFreshSession("403 Forbidden", "session-2f0bc239"), false, "other failures keep their branch");
 });
 
 test("the chain a turn will try is the one the card counts", () => {

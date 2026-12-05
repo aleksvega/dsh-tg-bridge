@@ -1,5 +1,17 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.5
+
+- **A reasoning level a branch recorded and the model no longer takes stops
+  ending the turn.** Dropping the level from the profile fixes a level that lives
+  in the profile, but an existing session sends the level it was created with and
+  no profile value overrides that. Measured 05.12.2026 on
+  opencode-go/deepseek-v4.1-flash: all seven levels written into the profile, the
+  same refusal every time, while a new session on the same profile answered
+  normally. The retry now has a second step — the turn continues in a new branch,
+  that branch is adopted for the topic, and the reply says why. A branch that can
+  never run is worse than a fresh one, and `/sessions` still lists the old one.
+
 ## 1.55.4
 
 - **A pid whose command line cannot be read is still the app.** 1.55.3 read the

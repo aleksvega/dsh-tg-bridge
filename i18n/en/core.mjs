@@ -262,6 +262,7 @@ export default {
   'bridge.fallback.rejected': 'this route refused the request',
   'bridge.fallback.context': 'the conversation is longer than this route\'s window',
   'bridge.fallback.effortDropped': 'this model does not take the reasoning level {level} — dropped it and retrying the same model',
+  'bridge.fallback.effortFresh': 'this branch keeps the reasoning level it started with and the model no longer takes it — continuing in a new branch; the old one is still under /sessions',
   'bridge.fallback.timeout': 'the provider ran out of its own clock',
   'bridge.fallback.switched': '↻ {reason} — running on {model}{free}',
   'bridge.fallback.allDown': 'all models are unavailable.\n{list}\n\nCheck the balance or wait: /doctor shows the state.',

@@ -233,7 +233,11 @@ so the reply says to start a fresh session with `/new`.
 **What does not start a switch.** The turn time cap, `/stop`, a session or
 directory error, a missing `dsh` binary: no other vendor changes those, and a
 replay would cost a full turn to learn the same thing. They are listed in the
-card so the distinction is visible instead of guessed.
+card so the distinction is visible instead of guessed. An unsupported reasoning
+level belongs here too: the model is the one you chose and the level is what is
+wrong, so the profile loses the level and the same route is tried again. A level
+that a resumed session recorded when it started cannot be edited at all — then
+the turn continues in a new branch and the reply says so.
 
 ### `/fallback` — the chain from the chat
 

@@ -125,6 +125,20 @@ export const PROVIDER_TIMEOUT = /PROVIDER_TIMEOUT|request exceeded\s+\d+\s*s\b[^
 export const EFFORT_UNSUPPORTED = /UNSUPPORTED_REASONING_EFFORT|does not support reasoning effort/i;
 
 /**
+ * Whether an unsupported level has to be answered with a NEW branch.
+ *
+ * A profile edit fixes the level the host would request — but only for a session
+ * that starts after it. A resumed session sends the level it recorded when it was
+ * created, and no profile value overrides that (measured: seven levels written
+ * into the profile, the same `high` refusal every time, while a fresh session on
+ * the same profile answered). So once the level is gone from the profile and the
+ * turn still refuses it, the branch is the thing that cannot be repaired.
+ */
+export function effortNeedsFreshSession(error, session = '') {
+  return Boolean(error && session && EFFORT_UNSUPPORTED.test(String(error)));
+}
+
+/**
  * Failures that must NOT start the chain, and why.
  *
  * These are not provider answers at all — the turn never reached a model, or it
@@ -261,7 +275,7 @@ export async function runFallbackChain({
   lang = 'ru', cwd = '', turnProfile = '', topicProfile = '', telemetry = {}, onEvent = null,
   thoughtEnv = {}, send,
 }) {
-  const run = (profile) => runTurnLive(text, sessionAtStart, key, {
+  const run = (profile, session = sessionAtStart) => runTurnLive(text, session, key, {
     onEvent,
     onAbort: () => killTurn(key),
     env: thoughtEnv,
@@ -288,6 +302,23 @@ export async function runFallbackChain({
       await send(chatId, t(lang, 'bridge.fallback.effortDropped', { level: dropped }), threadId);
       result = await run(retryProfile);
       if (!result.error) return result;
+    }
+    // The profile is not the only carrier of a level: an existing session keeps
+    // the one it started with, and no profile edit — not even an explicit level —
+    // changes what a resumed session sends. Measured 05.12.2026: the same profile
+    // answered `ок` in a new session while the topic's session failed on `high`
+    // with every one of the seven levels written into the profile. So the second
+    // retry drops the session instead of the level, and the caller adopts the new
+    // one — an unusable branch is worse than a fresh one.
+    if (effortNeedsFreshSession(result.error, sessionAtStart)) {
+      log(`unsupported reasoning level for ${where} survives the profile: retrying in a new session`);
+      await send(chatId, t(lang, 'bridge.fallback.effortFresh'), threadId);
+      const fresh = await run(retryProfile, '');
+      if (!fresh.error) {
+        fresh.sessionReset = true;
+        return fresh;
+      }
+      result = fresh;
     }
   }
   // `/fallback off` is a promise the turn must keep: the switch is checked here,
