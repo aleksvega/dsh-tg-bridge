@@ -21,6 +21,9 @@ that answers, one step at a time.
 - **One edited message per turn.** Steps, a timer and the cache hit rate, plus the
   reasoning in a collapsed block you can tap open. A long turn adds a second
   collapsed block with every tool call. `/stop` is a button on that message.
+- **A long answer is a document.** Past 3800 characters a reply arrives as one
+  `.md` file with its size in the caption, instead of three or four messages the
+  person has to reassemble by scrolling. An answer that fits a bubble stays one.
 - **`/diff` — review the turn, one hunk at a time.** The working tree is split into
   files and hunks; every hunk gets two buttons: explain it, or revert just that
   hunk. A button carries a hash of the hunk it was drawn from, so a press that

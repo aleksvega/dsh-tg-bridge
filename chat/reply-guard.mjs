@@ -9,10 +9,25 @@
 //
 // Extracted from `handle-message.mjs`, which is at its size ceiling and whose
 // subject is "one incoming message becomes one turn", not "what a reply is".
+import { unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { languageRequest, scrubReply } from './answer-shape.mjs';
 import { LANG_NUDGE, looksLikeReasoning, REPLY_NUDGE, stripThinkingBlocks } from './panel.mjs';
 import { speak } from './speech.mjs';
+import { sendFile } from './telegram.mjs';
 import { turnAttempt } from '../turn/turn.mjs';
+import { t } from '../core/i18n.mjs';
+
+/**
+ * Above this many characters the answer is a document, not a wall of messages.
+ *
+ * The same 3800 `send` uses for its readable chunk: past it a reply arrives as
+ * three or four separate messages whose order the person has to reassemble in a
+ * phone chat, and Telegram's own client renders a `.md` file with a preview, a
+ * scrollbar and a title. Below it a file is an insult — the words fit a bubble.
+ */
+export const ANSWER_FILE_OVER = 3800;
 
 /**
  * Send the finished answer: words first, sound after.
@@ -22,9 +37,23 @@ import { turnAttempt } from '../turn/turn.mjs';
  * the sound and never the answer. `speak` decides for itself whether this topic
  * asked for sound, and returns without a call when it did not.
  */
-export async function deliverAnswer({ send, chatId, threadId, state, key, text, empty, config, lang, log, say = speak }) {
+export async function deliverAnswer({ send, sendDoc = sendFile, chatId, threadId, state, key, text, empty, config, lang, log, say = speak }) {
   const shown = text || empty;
-  await send(chatId, shown, threadId);
+  if (shown.length > ANSWER_FILE_OVER) {
+    // A long answer is written once, sent once and removed: Telegram reads the
+    // file during the upload, so keeping a second copy in the temp folder would
+    // leave a page of the conversation on disk forever.
+    const path = join(tmpdir(), `dsh-answer-${Date.now()}.md`);
+    writeFileSync(path, shown, 'utf8');
+    try {
+      await sendDoc(chatId, threadId, path, t(lang, 'bridge.answer.asFile', { chars: shown.length }));
+      log(`answer sent as a file: ${shown.length} chars`);
+    } finally {
+      try { unlinkSync(path); } catch { /* the upload is done; litter is not worth failing on */ }
+    }
+  } else {
+    await send(chatId, shown, threadId);
+  }
   void say({ chatId, threadId, state, key, text: shown, config, lang, log });
 }
 

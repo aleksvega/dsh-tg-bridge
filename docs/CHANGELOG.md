@@ -1,5 +1,16 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.6
+
+- **A long answer arrives as one document instead of a wall of messages.**
+  Telegram cuts a message at 4096 characters, so a reply longer than that has
+  always been split into parts — on a phone that is a page the person reassembles
+  by scrolling. Past 3800 characters the answer is now written once as a `.md`
+  file, sent into the topic with its size in the caption, and the temp copy is
+  removed after the upload. An answer that fits a bubble is untouched. Three
+  tests cover it: a long answer sends no message parts, a short one sends no file,
+  and an empty turn keeps its honest sentence.
+
 ## 1.55.5
 
 - **A reasoning level a branch recorded and the model no longer takes stops

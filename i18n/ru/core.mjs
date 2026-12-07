@@ -263,6 +263,7 @@ export default {
   'bridge.fallback.context': 'переписка длиннее окна этого маршрута',
   'bridge.fallback.effortDropped': 'эта модель не принимает уровень усилия {level} — снял его и повторяю на той же модели',
   'bridge.fallback.effortFresh': 'уровень усилия записан в этой ветке и модель его больше не принимает — продолжаю в новой ветке, старая осталась в /sessions',
+  'bridge.answer.asFile': 'Ответ целиком ({chars} знаков) — файлом ниже',
   'bridge.fallback.timeout': 'провайдер не уложился в свой предел времени',
   'bridge.fallback.switched': '↻ {reason} — работаю на {model}{free}',
   'bridge.fallback.allDown': 'все модели недоступны.\n{list}\n\nПроверь баланс или подожди: /doctor покажет состояние.',
