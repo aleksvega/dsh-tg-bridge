@@ -11,7 +11,7 @@ import { config, log } from '../core/state.mjs';
 import { token } from '../core/secrets.mjs';
 import { t } from '../core/i18n.mjs';
 import { downloadFile, send, tg } from './telegram.mjs';
-import { inlineText } from './media-text.mjs';
+import { documentHint, documentKind, inlineText } from './media-text.mjs';
 import { ensureProfile } from '../profile/profiles.mjs';
 /**
  * Which backend reads the audio: `voice.provider` when the config names one, and
@@ -410,16 +410,29 @@ export async function mediaPrompt(msgs, chatId, threadId, lang, opts = {}) {
     const inbox = join(DIR, 'inbox');
     mkdirSync(inbox, { recursive: true });
     const path = join(inbox, `${Date.now()}-${parts.length}-${safe}`);
-    const file = await tg('getFile', { file_id: doc.file_id });
-    const bin = await fetch(`https://api.telegram.org/file/bot${token}/${file.file_path}`);
-    if (!bin.ok) throw new Error(`document download failed: ${bin.status}`);
-    writeFileSync(path, Buffer.from(await bin.arrayBuffer()));
     const type = doc.mime_type || 'unknown';
     const size = doc.file_size || '?';
+    // A file the Bot API will not hand over (over 20 MB, or a dead file_id) used
+    // to throw out of the whole handler, and the person's message vanished with
+    // no reply at all. The turn still runs: it gets the honest reason and can
+    // ask for a link instead of the file.
+    try {
+      const file = await tg('getFile', { file_id: doc.file_id });
+      const bin = await fetch(`https://api.telegram.org/file/bot${token}/${file.file_path}`);
+      if (!bin.ok) throw new Error(`download failed: ${bin.status}`);
+      writeFileSync(path, Buffer.from(await bin.arrayBuffer()));
+    } catch (error) {
+      log(`document not fetched: ${safe} ${error.message}`);
+      parts.push(t(lang, 'prompt.fileFailed', { name: safe, size }));
+      continue;
+    }
     const body = msg.document ? inlineText(path, safe) : '';
+    // A pasted-in text has no route to itself; everything else needs one
+    // sentence naming the tool, or the turn reports that it cannot open a PDF.
+    const hint = body ? '' : documentHint(documentKind(safe, type), lang);
     parts.push(body
       ? t(lang, 'prompt.fileText', { path, type, size, body })
-      : t(lang, 'prompt.file', { path, type, size }));
+      : t(lang, 'prompt.file', { path, type, size }) + (hint ? `\n\n${hint}` : ''));
     log(`document saved ${path} bytes=${doc.file_size || 0}${body ? ` inline=${body.length}` : ''}`);
   }
   let text = parts.filter(Boolean).join('\n\n');

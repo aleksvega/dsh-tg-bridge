@@ -1,5 +1,24 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.7
+
+- **A document you send works like text you send.** The turn used to be handed a
+  path and a mime type — "file: report.pdf (application/pdf, 210000 bytes)" — and a
+  model given facts instead of an instruction either answers about the path or
+  declares it cannot open PDFs; both read as the bridge failing. Every document
+  now carries one sentence naming the tool that opens it: `read_image` for a
+  picture (including a screenshot sent as a file), a conversion for a pdf/docx/
+  xlsx/pptx, an unpack for an archive, `read` for a text file too large to paste,
+  and "open it with your own tools" for anything else. Text under 8 KB is still
+  pasted straight into the prompt.
+- **A file Telegram will not hand over no longer kills the turn.** The download
+  threw out of the handler, and the person's message disappeared with no reply at
+  all — the Bot API stops at 20 MB. The turn now runs with one honest line about
+  the limit and can ask for a link or a smaller file.
+- The README's attachment table said 60 KB for a pasted text file; the real limit
+  has been 8 KB since two attached documents overflowed the command line. Corrected,
+  along with the new behaviour.
+
 ## 1.55.6
 
 - **A long answer arrives as one document instead of a wall of messages.**
