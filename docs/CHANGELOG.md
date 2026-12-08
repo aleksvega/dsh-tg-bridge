@@ -1,5 +1,19 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.10
+
+- **The `/mcp add` hint now names the Windows trap, and the cost of a big
+  server.** The host starts a local MCP command with `shell: false`
+  (`StdioClientTransport` in the MCP SDK), so a `.cmd` shim — `npx`, which is
+  what every README suggests — fails with `EINVAL` instead of starting. The
+  hint says so, and names the two shapes that do work: `node <path to index.js>`
+  and `cmd /c npx …`. It also says that every tool a server lists is registered
+  in every session, because a server with 28 tools is 28 schemas in the prompt,
+  not a free extra: the choice to add one is a choice about the context budget.
+  Both facts were measured on this machine against `firecrawl-mcp` 3.42.0 —
+  28 tools listed, keyless mode free for `firecrawl_scrape` and
+  `firecrawl_search`.
+
 ## 1.55.9
 
 - **`/mcp add` takes a local program, not only a URL.** A server that runs from

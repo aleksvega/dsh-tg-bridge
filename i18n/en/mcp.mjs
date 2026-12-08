@@ -36,7 +36,7 @@ export default {
   'ctrl.mcp.badUrl': '“{url}” does not look like an address. Give it whole, with the scheme: https://host/path',
   'ctrl.mcp.badCommand': '“{text}” is neither an address nor a program. Two shapes: `/mcp add <name> https://host/path` for a server over the network, and `/mcp add <name> <program> [args]` for a local one, like `npx -y firecrawl-mcp`.',
   'ctrl.mcp.duplicate': 'A server named {server} already exists (row {id}); a second one would leave the host unable to say which answered.',
-  'ctrl.mcp.addUsage': 'How to add:\n`/mcp add <name> <https://url>` — a server over the network\n`/mcp add <name> <program> [args]` — a local command, like `npx -y firecrawl-mcp`\nI will show the profile block and ask before writing.',
+  'ctrl.mcp.addUsage': 'How to add:\n`/mcp add <name> <https://url>` — a server over the network\n`/mcp add <name> <program> [args]` — a local command\nI will show the profile block and ask before writing.\nOn Windows the host spawns the command without a shell, so a `.cmd` (`npx`, `npx.cmd`) will not start: call `node <path to index.js>` or `cmd /c npx …`.',
   'ctrl.mcp.rmUsage': 'How to remove:\n`/mcp rm <name>`\nOnly servers added from the chat can be removed.',
   'ctrl.mcp.why.noProfile': 'The {profile} profile cannot be read, so I will not write to it.',
   'ctrl.mcp.why.duplicate': 'That server is already in the profile; nothing was written.',

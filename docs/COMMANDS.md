@@ -71,7 +71,7 @@ Built from the same code as `/help`: the list, the sections and the sentences ar
 
 - `/skills` — Installed skills, or the text of one.
 - `/plugins` — The plugin list and the changes: /plugins, /plugins add|remove|disable|enable <id>.
-- `/mcp` — The MCP servers of the profile: /mcp as a list, /mcp <name> for one, /mcp add <name> <url> for a server over the network or /mcp add <name> <program> [args] for a local one (`npx -y firecrawl-mcp`), and /mcp rm <name>. The agent calls a server’s tools; the card only names them.
+- `/mcp` — The MCP servers of the profile: /mcp as a list, /mcp <name> for one, /mcp add <name> <url> for a server over the network, /mcp add <name> <program> [args] for a local one, and /mcp rm <name>. The agent calls a server’s tools; the card only names them. The host spawns a local command without a shell, so on Windows a `.cmd` shim (`npx`) will not start: call `node <path to index.js>` or `cmd /c npx …`. Every tool a server lists enters every session, so a big server costs that many schemas per turn.
 - `/soul` — The persona file of the profile: show or set.
 - `/remember` — Long-term memory: /remember <fact> appends a dated line to the Learned section of AGENTS.md — the file the agent reads before every request. /remember shows the section, /remember tidy starts a turn that prunes it itself, /remember forget <word> or forget all erases. Memory you can see all of.
 
@@ -176,7 +176,7 @@ Inline: type @bot rew in any chat to see the commands that start with rew. Switc
 
 - `/skills` — Установленные скиллы или текст одного.
 - `/plugins` — Список плагинов и изменения: /plugins, /plugins add|remove|disable|enable <id>.
-- `/mcp` — MCP-серверы профиля: /mcp списком, /mcp <имя> одним, /mcp add <имя> <url> — сервер по сети, /mcp add <имя> <программа> [аргументы] — локальный (`npx -y firecrawl-mcp`), и /mcp rm <имя>. Инструменты сервера вызывает агент — карточка их только называет.
+- `/mcp` — MCP-серверы профиля: /mcp списком, /mcp <имя> одним, /mcp add <имя> <url> — сервер по сети, /mcp add <имя> <программа> [аргументы] — локальный, и /mcp rm <имя>. Инструменты сервера вызывает агент — карточка их только называет. Хост запускает локальную команду без оболочки, поэтому на Windows `.cmd`-обёртка (`npx`) не стартует: зови `node <путь к index.js>` или `cmd /c npx …`. Каждый инструмент сервера попадает в каждую сессию: сервер с десятками инструментов стоит столько же схем на ход.
 - `/soul` — Файл персоны профиля: показать или задать.
 - `/remember` — Долгая память: /remember <факт> дописывает датированную строку в секцию Learned файла AGENTS.md — то, что агент читает перед каждым ходом. /remember показывает секцию, /remember tidy запускает ход, который сам чистит устаревшее, /remember forget <слово> или forget all — стирает. Память, которую видно всю.
 
@@ -281,7 +281,7 @@ Inline: type @bot rew in any chat to see the commands that start with rew. Switc
 
 - `/skills` — 已安装的技能，或某个技能的内容。
 - `/plugins` — 插件列表与修改：/plugins、/plugins add|remove|disable|enable <id>。
-- `/mcp` — 配置档的 MCP 服务：/mcp 看列表，/mcp <名称> 看一个，/mcp add <名称> <url> 加网络服务，/mcp add <名称> <程序> [参数] 加本地命令（如 `npx -y firecrawl-mcp`），/mcp rm <名称> 移除。服务的工具由 agent 调用，卡片只报名字。
+- `/mcp` — 配置档的 MCP 服务：/mcp 看列表，/mcp <名称> 看一个，/mcp add <名称> <url> 加网络服务，/mcp add <名称> <程序> [参数] 加本地命令，/mcp rm <名称> 移除。服务的工具由 agent 调用，卡片只报名字。宿主不经过 shell 启动本地命令，Windows 上 `.cmd` 包装（`npx`）起不来：写 `node <index.js 路径>` 或 `cmd /c npx …`。服务列出的每个工具都会进入每个会话，工具多的服务每轮就多这么多 schema。
 - `/soul` — 配置档的人格文件：查看或设置。
 - `/remember` — 长期记忆：/remember <事实> 会在 AGENTS.md 的 Learned 小节追加一行带日期的记录——那是每次请求前代理都会读的文件。/remember 显示小节，/remember tidy 发起一个让代理自己清理过期内容的回合，/remember forget <词> 或 forget all 负责删除。看得见的记忆。
 

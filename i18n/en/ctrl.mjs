@@ -27,7 +27,7 @@ export default {
   'ctrl.help.about.skills': "Installed skills, or the text of one.",
   'ctrl.help.about.plugins': "The plugin list and the changes: /plugins, /plugins add|remove|disable|enable <id>.",
     'ctrl.help.about.soul': "The persona file of the profile: show or set.",
-    'ctrl.help.about.mcp': 'The MCP servers of the profile: /mcp as a list, /mcp <name> for one, /mcp add <name> <url> and /mcp rm <name>. The agent calls a server’s tools; the card only names them.',
+    'ctrl.help.about.mcp': 'The MCP servers of the profile: /mcp as a list, /mcp <name> for one, /mcp add <name> <url> for a server over the network, /mcp add <name> <program> [args] for a local one, and /mcp rm <name>. The agent calls a server’s tools; the card only names them. The host spawns a local command without a shell, so on Windows a `.cmd` shim (`npx`) will not start: call `node <path to index.js>` or `cmd /c npx …`. Every tool a server lists enters every session, so a big server costs that many schemas per turn.',
   'ctrl.help.about.version': "The bridge version you run and the latest one on npm.",
   'ctrl.help.about.update': "Which bridge you run, what npm has, and the mode of update notices: /update, /update on|off|confirm|auto.",
   'ctrl.help.about.subscribe': "Whether this install is announced as a user of the plugin, /subscribe on|off.",

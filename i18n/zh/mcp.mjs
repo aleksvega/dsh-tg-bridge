@@ -35,7 +35,7 @@ export default {
   'ctrl.mcp.badUrl': '“{url}”不像一个地址。请给完整地址并带协议：https://host/path',
   'ctrl.mcp.badCommand': '“{text}”既不像地址，也不像程序。两种写法：`/mcp add <名称> https://host/path` 是网络服务，`/mcp add <名称> <程序> [参数]` 是本地命令，例如 `npx -y firecrawl-mcp`。',
   'ctrl.mcp.duplicate': '已经有名为 {server} 的服务（第 {id} 行）；再写一个，宿主就分不清是谁应答的。',
-  'ctrl.mcp.addUsage': '怎么加：\n`/mcp add <名称> <https://url>` — 网络服务\n`/mcp add <名称> <程序> [参数]` — 本地命令，例如 `npx -y firecrawl-mcp`\n我会先显示要写入的配置段，再问你。',
+  'ctrl.mcp.addUsage': '怎么加：\n`/mcp add <名称> <https://url>` — 网络服务\n`/mcp add <名称> <程序> [参数]` — 本地命令\n我会先显示要写入的配置段，再问你。\nWindows 上宿主不经过 shell 启动命令，`.cmd`（`npx`、`npx.cmd`）起不来：写 `node <index.js 路径>` 或 `cmd /c npx …`。',
   'ctrl.mcp.rmUsage': '怎么移除：\n`/mcp rm <名称>`\n只能移除从聊天添加的服务。',
   'ctrl.mcp.why.noProfile': '{profile} 读取不了，所以不会往里写。',
   'ctrl.mcp.why.duplicate': '配置档里已经有这个服务，没有写入。',

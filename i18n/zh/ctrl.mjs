@@ -27,7 +27,7 @@ export default {
   'ctrl.help.about.skills': "已安装的技能，或某个技能的内容。",
   'ctrl.help.about.plugins': "插件列表与修改：/plugins、/plugins add|remove|disable|enable \u003cid\u003e。",
     'ctrl.help.about.soul': "配置档的人格文件：查看或设置。",
-    'ctrl.help.about.mcp': '配置档的 MCP 服务：/mcp 看列表，/mcp <名称> 看一个，/mcp add <名称> <url>，/mcp rm <名称>。服务的工具由 agent 调用，卡片只报名字。',
+    'ctrl.help.about.mcp': '配置档的 MCP 服务：/mcp 看列表，/mcp <名称> 看一个，/mcp add <名称> <url> 加网络服务，/mcp add <名称> <程序> [参数] 加本地命令，/mcp rm <名称> 移除。服务的工具由 agent 调用，卡片只报名字。宿主不经过 shell 启动本地命令，Windows 上 `.cmd` 包装（`npx`）起不来：写 `node <index.js 路径>` 或 `cmd /c npx …`。服务列出的每个工具都会进入每个会话，工具多的服务每轮就多这么多 schema。',
   'ctrl.help.about.version': "正在运行的桥接版本，以及 npm 上的最新版本。",
   'ctrl.help.about.update': "你运行的桥接版本、npm 上的版本，以及更新通知模式：/update、/update on|off|confirm|auto。",
   'ctrl.help.about.subscribe': "是否公开本安装为该插件的使用者：/subscribe on|off。",
