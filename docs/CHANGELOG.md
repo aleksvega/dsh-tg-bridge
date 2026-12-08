@@ -1,5 +1,15 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.8
+
+- **A step that says nothing no longer takes a row.** The turn card renders what
+  the model streamed between tool calls, and part of that stream is a lone `"`, a
+  run of spaces, or a bracket the model was about to finish. Live, the card keeps
+  only the last three steps, so three of these pushed out the steps that name the
+  work; finished, they read as `текст: " "` in a list of edits and test runs. A
+  chunk now earns a step line only when it carries a letter or a digit, and
+  repeated chunks fold into one `×N` row through the same path as tool calls.
+
 ## 1.55.7
 
 - **A document you send works like text you send.** The turn used to be handed a

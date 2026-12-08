@@ -13,7 +13,7 @@ import { sessionKey } from '../core/keys.mjs';
 import { tg } from '../chat/telegram.mjs';
 import { topicName } from '../chat/topics.mjs';
 import { t } from '../core/i18n.mjs';
-import { addStep, isSubagentTool, progressPanel, stepLine, subagentStep } from '../chat/panel.mjs';
+import { addStep, isSubagentTool, progressPanel, readableStep, stepLine, subagentStep } from '../chat/panel.mjs';
 import { foreignNote, reasoningMode, thoughtRows } from '../chat/notes.mjs';
 import { cardBlocks } from './card.mjs';
 import { FILES_CAP, finalKeyboard, turnFiles } from './files.mjs';
@@ -427,8 +427,10 @@ export async function startProgress(chatId, threadId, lang = config.lang || 'en'
       }
       if (event.type === 'text' && event.text) {
         const first = String(event.text).replace(/\s+/g, ' ').trim().slice(0, 120);
-        if (first) {
-          steps.push(t(lang, 'bridge.progress.text', { text: first }));
+        // A chunk of quotes or spaces is what the model streamed on the way to
+        // a tool call; live, it takes the place of a step that says something.
+        if (first && readableStep(first)) {
+          addStep(steps, t(lang, 'bridge.progress.text', { text: first }));
           schedule();
         }
       }

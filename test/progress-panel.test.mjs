@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { progressPanel, stepLine, addStep } from '../chat/panel.mjs';
+import { progressPanel, stepLine, addStep, readableStep } from '../chat/panel.mjs';
 
 test('a quiet turn is a single status line with no empty block', () => {
   const { html, plain } = progressPanel({ lang: 'ru', seconds: 7 });
@@ -170,4 +170,15 @@ test('a long request is shortened with an ellipsis, and the final head drops it'
   assert.match(live, /«x{48}…»/);
   const final = progressPanel({ lang: 'en', seconds: 9, final: true, task }).html;
   assert.doesNotMatch(final, /x{10}/);
+});
+
+test('a chunk without a word is not a step', () => {
+  // The stream between two tool calls carries pieces like these; on their own
+  // they read as `текст: "` and nothing else.
+  for (const empty of ['"', ' ', '" "', '``', '   ', '»,', '()']) {
+    assert.equal(readableStep(empty), false, `«${empty}» is not a step`);
+  }
+  for (const real of ['Смотрю ошибку', 'ok', '42', '0.5 s', 'уже']) {
+    assert.equal(readableStep(real), true, `«${real}» is a step`);
+  }
 });

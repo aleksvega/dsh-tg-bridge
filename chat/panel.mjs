@@ -154,6 +154,19 @@ export function subagentStep(event, ms = null) {
   return `${head} · ${Math.max(1, Math.round(ms / 1000))}s`;
 }
 
+/**
+ * Does this chunk of the answer deserve a step line?
+ *
+ * A streamed answer arrives in pieces, and the pieces between tool calls are
+ * sometimes a lone `"`, a run of spaces, or a bracket the model was about to
+ * finish. A step reading `текст: "` says nothing, and worse, it pushes the
+ * steps that do matter out of the live card, which only keeps the last three.
+ * A chunk earns a line when it carries a letter or a digit.
+ */
+export function readableStep(text) {
+  return /[\p{L}\p{N}]/u.test(String(text ?? ''));
+}
+
 /** Push a step, folding a repeat into the line above it: `×3`, not three rows. */
 export function addStep(steps, line) {
   if (!line) return steps;
