@@ -19,7 +19,7 @@ export const CONTROL_COMMANDS = [
   'skills', 'soul', 'remember', 'restart', 'app', 'stop', 'new', 'seed', 'send', 'cd',
   'prices', 'cost', 'balance', 'help', 'doctor', 'logs', 'report', 'lang', 'reasoning', 'pin', 'goal', 'task', 'tasks',
   'thoughts', 'version', 'update', 'crew', 'agentset', 'subscribe', 'settings',
-  'rewind', 'fork', 'branches', 'branch', 'history', 'menu', 'fallback', 'load', 'diff', 'endpoint', 'dsh', 'compact', 'card', 'find', 'start', 'regen',
+  'rewind', 'fork', 'branches', 'branch', 'history', 'file', 'md', 'menu', 'fallback', 'load', 'diff', 'endpoint', 'dsh', 'compact', 'card', 'find', 'start', 'regen',
   'ls', 'view', 'edit', 'subagents', 'voice',
 ];
 
@@ -43,6 +43,9 @@ export const COMMAND_ALIASES = {
   fork: 'rewind',
   branches: 'rewind',
   resume: 'sessions',
+  // A person asking for a document out loud says "в md", so the extension is the
+  // spelling the fingers reach for; `/file` is the name `/help` teaches.
+  md: 'file',
   version: 'update',
 };
 

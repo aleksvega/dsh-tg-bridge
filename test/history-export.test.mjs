@@ -44,4 +44,15 @@ test('writeHistory lands under the reports dir and never collides', () => {
   rmSync(join(dir, 'reports'), { recursive: true, force: true });
 });
 
+test('one answer asked for as a file is named answer-, not history-', () => {
+  const at = new Date('2026-11-07T19:24:00Z');
+  const path = writeHistory('ответ целиком', join(dir, 'reports'), at, 'answer');
+  assert.ok(path && path.endsWith('answer-2026-11-07T19-24-00.md'), path);
+  assert.equal(readFileSync(path, 'utf8'), 'ответ целиком');
+  // The default stays `history`: an old caller must not silently start writing
+  // files a person does not recognise.
+  const plain = writeHistory('x', join(dir, 'reports'), at);
+  assert.ok(plain.endsWith('history-2026-11-07T19-24-00.md'), plain);
+});
+
 test.after(() => rmSync(dir, { recursive: true, force: true }));

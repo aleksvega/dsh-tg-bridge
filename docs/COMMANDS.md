@@ -36,6 +36,7 @@ Built from the same code as `/help`: the list, the sections and the sentences ar
 - `/regen` — Ask the last question again: the turn leaves the session (a backup copy stays, as with /rewind) and the question is sent anew. The ↻ button on a finished turn’s card does the same. Attachments do not repeat — only the text of the question.
 - `/branch` — A branch into another topic, in two forms. /branch <id> brings a copy of that session here: this topic continues it, the original stays whole. /branch new [n] carries a copy of this session into a new topic — the whole thing, or from n turns back. The 🌿 buttons on the /rewind card offer the same for recent turns. A copy inside this topic is /rewind fork. A branch is a snapshot of the conversation: from there the two live on their own.
 - `/history` — Exports this topic’s whole history as one markdown file: turns and answers in order, no tool noise. Easy to read and keep on a phone.
+- `/file` — Sends the last answer of this topic as a markdown file: worth keeping, forwarding or reading on a laptop. The answer itself still arrives in the chat — this is the same text, filed.
 - `/profile` — The profile this topic runs on, and how to change it: /profile <name>, /profile new.
 - `/compact` — Where context compaction happens, the threshold this install runs with, and the one thing that works here instead: /new.
 - `/card` — The turn card is the message every turn ends with. `/card` opens its rows as buttons: time, speed, thoughts, steps, context, cost, cache, reasoning. The choice is per topic and applies from the next turn.
@@ -106,7 +107,7 @@ Built from the same code as `/help`: the list, the sections and the sentences ar
 
 These names still work — for a slipped finger or an old habit. /help does not advertise them: one job, one name.
 
-`/models` → `/model` · `/plugin` → `/plugins` · `/agentset` → `/crew` · `/task` → `/tasks` · `/fork` → `/rewind` · `/branches` → `/rewind` · `/resume` → `/sessions` · `/version` → `/update`
+`/models` → `/model` · `/plugin` → `/plugins` · `/agentset` → `/crew` · `/task` → `/tasks` · `/fork` → `/rewind` · `/branches` → `/rewind` · `/resume` → `/sessions` · `/md` → `/file` · `/version` → `/update`
 
 Inline: type @bot rew in any chat to see the commands that start with rew. Switch it on once in @BotFather with /setinline — the bot asks Telegram for inline queries only after that.
 
@@ -141,6 +142,7 @@ Inline: type @bot rew in any chat to see the commands that start with rew. Switc
 - `/regen` — Переспросить последний ответ: ход убирается из сессии (копия-бэкап остаётся, как у /rewind), и вопрос уходит заново. Кнопка ↻ на карточке законченного хода делает то же. Вложения не повторяются — только текст вопроса.
 - `/branch` — Ветка в другую тему — две формы. /branch <id> приносит копию той сессии сюда: эта тема продолжит её, исходная остаётся цела. /branch new [n] уносит копию этой сессии в новую тему — целиком или от n ходов назад. Кнопки 🌿 в карточке /rewind предлагают то же для последних ходов. Копия внутри этой темы — /rewind fork. Ветка — снимок разговора: дальше обе живут сами.
 - `/history` — Выгружает всю историю темы одним markdown-файлом: ходы и ответы по порядку, без шума инструментов. Удобно читать и хранить на телефоне.
+- `/file` — Шлёт последний ответ темы markdown-файлом: сохранить, переслать, читать с ноутбука. Сам ответ по-прежнему приходит в чат — это тот же текст, но в файле.
 - `/profile` — Профиль, на котором идёт тема, и как его сменить: /profile <имя>, /profile new.
 - `/compact` — Где происходит сжатие контекста, с каким порогом работает эта установка и что здесь работает вместо него: /new.
 - `/card` — Карточка хода — это сообщение, которым заканчивается каждый ход. `/card` открывает её строки кнопками: время, скорость, мысли, шаги, контекст, стоимость, кэш, рассуждение. Выбор свой у каждой темы и действует со следующего хода.
@@ -211,7 +213,7 @@ Inline: type @bot rew in any chat to see the commands that start with rew. Switc
 
 Эти имена тоже работают — если палец промахнулся или привычка осталась. В /help они не рекламируются: у каждой работы одно имя.
 
-`/models` → `/model` · `/plugin` → `/plugins` · `/agentset` → `/crew` · `/task` → `/tasks` · `/fork` → `/rewind` · `/branches` → `/rewind` · `/resume` → `/sessions` · `/version` → `/update`
+`/models` → `/model` · `/plugin` → `/plugins` · `/agentset` → `/crew` · `/task` → `/tasks` · `/fork` → `/rewind` · `/branches` → `/rewind` · `/resume` → `/sessions` · `/md` → `/file` · `/version` → `/update`
 
 Подсказки: наберите @bot rew в любом чате — появятся команды на rew. Включите это один раз у @BotFather командой /setinline, иначе Telegram не присылает запросы.
 
@@ -246,6 +248,7 @@ Inline: type @bot rew in any chat to see the commands that start with rew. Switc
 - `/regen` — 重新提问最后一个回答：该轮次从会话中移除（备份副本保留，与 /rewind 相同），问题重新发送。已完成轮次卡片上的 ↻ 按钮做同样的事。附件不会重复——只有问题的文本。
 - `/branch` — 分支到另一个话题，两种形式。/branch <id> 把那个会话的副本带到这里：本话题接着它走，原会话完好。/branch new [n] 把本会话的副本带到一个新话题——整段，或从 n 轮之前。/rewind 卡片上的 🌿 按钮对最近的轮提供同样的操作。在本话题内部复制用 /rewind fork。分支是对话的快照：之后两者各自独立。
 - `/history` — 将本话题的全部历史导出为一个 markdown 文件：按顺序排列的回合与回答，不含工具噪音。适合在手机上阅读和保存。
+- `/file` — 把本话题最后一条回答发成 markdown 文件：便于保存、转发或在电脑上阅读。回答本身仍然在聊天里，这里只是同一份文本的存档。
 - `/profile` — 本话题使用的配置档，以及如何更换：/profile <名称>、/profile new。
 - `/compact` — 上下文压缩发生在哪里、本机用的阈值是多少，以及在这里真正有效的那件事：/new。
 - `/card` — 回合卡片是每个回合结束时的那条消息。`/card` 把它的各行做成按钮：耗时、速度、思路、步骤、上下文、费用、缓存、推理。每个主题各有一套，从下一回合生效。
@@ -316,6 +319,6 @@ Inline: type @bot rew in any chat to see the commands that start with rew. Switc
 
 这些名字同样可用——手指滑了或习惯还在。 /help 不宣传它们：一件事只有一个名字。
 
-`/models` → `/model` · `/plugin` → `/plugins` · `/agentset` → `/crew` · `/task` → `/tasks` · `/fork` → `/rewind` · `/branches` → `/rewind` · `/resume` → `/sessions` · `/version` → `/update`
+`/models` → `/model` · `/plugin` → `/plugins` · `/agentset` → `/crew` · `/task` → `/tasks` · `/fork` → `/rewind` · `/branches` → `/rewind` · `/resume` → `/sessions` · `/md` → `/file` · `/version` → `/update`
 
 行内提示：在任意聊天输入 @bot rew，会列出以 rew 开头的命令。请在 @BotFather 里用 /setinline 打开一次，否则 Telegram 不会发送行内查询。

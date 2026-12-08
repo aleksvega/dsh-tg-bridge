@@ -28,10 +28,14 @@ export function formatHistory(turns, labels) {
  * Write the file next to the bridge's other reports and return its path.
  * The name carries the time, so two exports from one topic never overwrite
  * each other and "the one from 14:20" stays a thing a person can say.
+ *
+ * `prefix` says what the document is: a whole conversation is `history`, and
+ * one answer asked for as a file is `answer`. Same writer, same folder, so
+ * nobody hunts in two places for something the bot produced.
  */
-export function writeHistory(text, dir, at = new Date()) {
+export function writeHistory(text, dir, at = new Date(), prefix = 'history') {
   const stamp = at.toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const path = join(dir, `history-${stamp}.md`);
+  const path = join(dir, `${prefix}-${stamp}.md`);
   try {
     mkdirSync(dir, { recursive: true });
     writeFileSync(path, text, 'utf8');

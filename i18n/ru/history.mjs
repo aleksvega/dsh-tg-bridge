@@ -15,4 +15,11 @@ export default {
   'ctrl.history.pathOnly': 'Файл готов: {path}',
   'ctrl.history.caption': 'История сессии {id} · {n} ход(ов)',
   'ctrl.history.sendFailed': 'Отправить файл не вышло ({error}). Он лежит здесь: {path}',
+  'ctrl.help.about.file': 'Шлёт последний ответ темы markdown-файлом: сохранить, переслать, читать с ноутбука. Сам ответ по-прежнему приходит в чат — это тот же текст, но в файле.',
+  'ctrl.file.noSession': 'В этой теме ещё нет сессии — брать ответ неоткуда.',
+  'ctrl.file.empty': 'В последнем ходе не было текста, выгружать нечего.',
+  'ctrl.file.failed': 'Не удалось записать файл с ответом.',
+  'ctrl.file.pathOnly': 'Файл готов: {path}',
+  'ctrl.file.caption': 'Последний ответ · {n} знаков',
+  'ctrl.file.sendFailed': 'Отправить файл не вышло ({error}). Он лежит здесь: {path}',
 };

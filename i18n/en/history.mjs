@@ -15,4 +15,11 @@ export default {
   'ctrl.history.pathOnly': 'The file is ready: {path}',
   'ctrl.history.caption': 'Session history {id} \u00b7 {n} turn(s)',
   'ctrl.history.sendFailed': 'Could not send the file ({error}). It is at: {path}',
+  'ctrl.help.about.file': 'Sends the last answer of this topic as a markdown file: worth keeping, forwarding or reading on a laptop. The answer itself still arrives in the chat \u2014 this is the same text, filed.',
+  'ctrl.file.noSession': 'There is no session in this topic yet \u2014 no answer to take.',
+  'ctrl.file.empty': 'The last turn left no text, so there is nothing to file.',
+  'ctrl.file.failed': 'Could not write the answer file.',
+  'ctrl.file.pathOnly': 'The file is ready: {path}',
+  'ctrl.file.caption': 'Last answer \u00b7 {n} characters',
+  'ctrl.file.sendFailed': 'Could not send the file ({error}). It is at: {path}',
 };

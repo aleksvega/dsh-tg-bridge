@@ -1,5 +1,22 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.12
+
+- **An answer can be filed on request — and only on request.** The reply always
+  arrives in the chat; `/file` (also `/md`) takes the last answer of the topic and
+  sends it again as one `answer-<time>.md` document, for keeping, forwarding, or
+  reading on a laptop. It is the same text the chat showed: the file goes through
+  the same scrub, so planning paragraphs cut from the message are not smuggled
+  back in through the document. A topic with no session, or a last turn with no
+  text, says so instead of writing an empty file; the document lands in `reports/`
+  next to the `/history` exports.
+
+- **`writeHistory` takes a name prefix**, so one answer is `answer-…` and a whole
+  conversation stays `history-…`. The unit test pins both names, and a new test
+  drives `/file` against a real session file — the first version of the command
+  crashed on that path because `scrubReply` returns `{ text, dropped }`, which
+  only a real call could reveal.
+
 ## 1.55.11
 
 - **A long answer is answered, not attached.** Past 3800 characters the bridge

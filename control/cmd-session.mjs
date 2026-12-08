@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { t, LANGS, normalizeLang } from '../core/i18n.mjs';
 import { addTask, clearGoal, doneTask, editTask, finishGoal, goalOf, progressOf, reopenGoal, removeTask, setGoal } from '../work/goals.mjs';
 import { lastTurnReasoning, lastTurnReasoningSteps, lastTurnText, reasoningMarkdown, sessionFile, sessionReasoningSteps, sessionStats } from '../chat/thoughts.mjs';
+import { scrubReply } from '../chat/answer-shape.mjs';
 import { parseAgentPresets, parseModelSelection, parsePermissionPresets, parseReasoningEfforts, parseSubagentFleet, parseSubagentRows } from '../profile/agents.mjs';
 import { setRowConfig, unsetRowConfig } from '../profile/profile-edit.mjs';
 import { parseReminder, stampAt, upcoming } from '../work/reminders.mjs';
@@ -331,6 +332,29 @@ export async function handleSessionCommands(ctx) {
         log(`history export ${short}: ${turns.length} turns -> ${path}`);
       } catch (error) {
         say(t(lang, 'ctrl.history.sendFailed', { error: error.message, path }));
+      }
+      return true;
+    }
+    case '/file': {
+      // An answer as a document, on request: to keep, to forward, to read on a
+      // laptop instead of scrolling a phone. Never automatic — the answer itself
+      // always arrives in the chat, in parts; this is the same text again, with
+      // a name a person can file.
+      const id = state.sessions[key] || '';
+      if (!id) { say(t(lang, 'ctrl.file.noSession')); return true; }
+      const raw = lastTurnText(sessionFile(join(DSH_HOME, 'sessions'), id), { maxChars: 2000000 });
+      if (!raw) { say(t(lang, 'ctrl.file.empty')); return true; }
+      // The chat showed the scrubbed text. A file carrying the planning
+      // paragraphs instead would be a different answer under the same name.
+      const body = scrubReply(raw, lang).text.trim() || raw.trim();
+      const path = writeHistory(`${body}\n`, join(DIR, 'reports'), new Date(), 'answer');
+      if (!path) { say(t(lang, 'ctrl.file.failed')); return true; }
+      if (!ctx.sendFile) { say(t(lang, 'ctrl.file.pathOnly', { path })); return true; }
+      try {
+        await ctx.sendFile(path, t(lang, 'ctrl.file.caption', { n: body.length }));
+        log(`answer export ${id.slice(8, 16)}: ${body.length} chars -> ${path}`);
+      } catch (error) {
+        say(t(lang, 'ctrl.file.sendFailed', { error: error.message, path }));
       }
       return true;
     }
