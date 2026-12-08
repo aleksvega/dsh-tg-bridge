@@ -1,5 +1,26 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.11
+
+- **A long answer is answered, not attached.** Past 3800 characters the bridge
+  wrote the reply to a `.md` file and sent the file with a caption — a rule added
+  for one complaint and removed for a louder one: on a phone it reads as "the bot
+  refused to answer and handed me a document", and the person asked for the text.
+  Every answer now goes through `send`, which splits it into readable messages at
+  the same 3800 characters it always used, and the temp file, the caption and the
+  unused `bridge.answer.asFile` string in all three locales are gone.
+
+- **The model's English thinking no longer leaks into a Russian answer.** The
+  scrub dropped a line only when it opened with a narrow plan cue — "Should I",
+  "Let me", "Keep 5 lines" — so a model that *reported* instead of *announced*
+  went through: "I verified the flag in the profile" carried no cue and reached
+  the chat. Two rules close it. A line that opens with first-person narration of
+  the work ("I checked", "We verified", "I ran") is a plan line, and an English
+  block of 40+ characters wedged between two lines of the conversation's language
+  is dropped without needing a cue at all. A foreign block with no Russian on one
+  side stays — that is a quoted source or a deliberately English section, and a
+  fence still protects everything inside it.
+
 ## 1.55.10
 
 - **The `/mcp add` hint now names the Windows trap, and the cost of a big

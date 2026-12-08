@@ -269,7 +269,6 @@ export default {
   'bridge.fallback.context': '对话长度超过这条线路的窗口',
   'bridge.fallback.effortDropped': '该模型不接受推理强度 {level} —— 已去掉,正在同一模型上重试',
   'bridge.fallback.effortFresh': '推理强度已随这条分支保存,而模型已不再接受——已在新分支继续,旧分支仍可在 /sessions 查看',
-  'bridge.answer.asFile': '完整回答（{chars} 字）见下方文件',
   'bridge.fallback.timeout': '提供方超出了自己的时间上限',
   'bridge.fallback.switched': '↻ {reason} —— 正在使用 {model}{free}',
   'bridge.fallback.allDown': '所有模型都不可用。\n{list}\n\n检查余额或稍等：/doctor 会显示状态。',

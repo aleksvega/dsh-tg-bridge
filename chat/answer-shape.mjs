@@ -59,6 +59,13 @@ const PLAN_CUES = [
   /^(?:now i|next i|then i|now the answer|now the reply)\b/i,
   /^(?:live page|page confirmed|checked|verified|confirmed:)\b/i,
   /\b(?:the answer|my reply|the reply)\b[^.]{0,40}\b(?:russian|english|chinese|language)\b/i,
+  // First person narration of the work: "I checked the terms page", "We verified
+  // the flag". The narrow cues above missed most of what actually leaked, because
+  // a model that thinks out loud usually reports what it just did instead of
+  // announcing what it is about to do.
+  /^(?:i|we)\s+(?:checked|check|looked|look|read|found|verified|confirm|confirmed|tested|ran|tried|wrote|added|changed|updated|fixed|removed|installed|opened|fetched|searched|asked|need|needed|should|will|would|can|could|must|have|had|am|was|did|do|see|saw|think|want|know|expect)\b/i,
+  // Talking about the conversation itself, wherever it sits in the line.
+  /\b(?:the user|the person|the model|this answer|the answer should|my reply)\b/i,
 ];
 
 /** Anything a line of real content can carry: quoting it makes it content. */
@@ -126,6 +133,35 @@ const glued = (line) => line.replace(/(?<=[.!?])(?=[\u0400-\u04FF\u4E00-\u9FFF])
  *   `dropped` is how many lines were removed; `foreign` means what is left still
  *   is not in the conversation's language, which the caller may log.
  */
+/** The nearest line above or below that is not blank and not inside a fence. */
+function neighbour(rows, from, step) {
+  for (let i = from + step; i >= 0 && i < rows.length; i += step) {
+    if (rows[i].fenced) return '';
+    if (rows[i].text.trim()) return rows[i].text;
+  }
+  return '';
+}
+
+/**
+ * A paragraph in the wrong language, wedged between two of the right one.
+ *
+ * This is the leak the cues cannot name: the model answers in Russian, thinks a
+ * paragraph in English, and continues in Russian. No quote, no bullet, no cue —
+ * just a block that belongs in the thought line and not in the answer. A foreign
+ * block with no Russian on one side is left alone: that is a quoted source or a
+ * deliberately English section, and cutting it would be the language filter this
+ * file exists to avoid.
+ */
+function isForeignBlock(rows, index, want) {
+  const text = rows[index].text.trim();
+  if (text.length < 40) return false;
+  if (CONTENT.test(text)) return false;
+  if (ownShare(text, want) >= 0.15) return false;
+  const before = neighbour(rows, index, -1);
+  const after = neighbour(rows, index, 1);
+  return Boolean(before && after) && ownShare(before, want) >= 0.5 && ownShare(after, want) >= 0.5;
+}
+
 export function scrubReply(text, lang, opts = {}) {
   const source = String(text ?? '');
   if (opts.allowForeign) return { text: source, dropped: 0, foreign: false };
@@ -135,30 +171,47 @@ export function scrubReply(text, lang, opts = {}) {
   // same words are how an English answer legitimately begins.
   if (want === 'en') return { text: source, dropped: 0, foreign: !speaksLang(source, want) };
 
-  const kept = [];
-  let dropped = 0;
+  // Lines first, with the fence state kept: the sandwich rule below needs to look
+  // at neighbours, so it cannot run while the text is still being split.
+  const rows = [];
   let fenced = false;
   for (const raw of source.split(/\r?\n/)) {
     for (const line of raw.split('\n').flatMap((one) => glued(one).split('\n'))) {
       if (FENCE.test(line)) {
         fenced = !fenced;
-        kept.push(line);
+        rows.push({ text: line, fenced: true });
         continue;
       }
-      if (!fenced && isPlanLine(line, want)) {
-        dropped += 1;
-        continue;
-      }
-      // `Mention: /help отвечает на языке темы` — the label is plan, the sentence
-      // after it is the answer. Drop the label, keep the sentence.
-      if (!fenced && PLAN_LABEL.test(line) && ownShare(line.replace(PLAN_LABEL, ''), want) >= 0.4) {
-        kept.push(line.replace(PLAN_LABEL, ''));
-        continue;
-      }
-      kept.push(line);
+      rows.push({ text: line, fenced });
     }
   }
-  const cleaned = kept.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '').trimEnd();
+
+  const kept = [];
+  let dropped = 0;
+  for (const row of rows) {
+    if (!row.fenced && isPlanLine(row.text, want)) {
+      dropped += 1;
+      continue;
+    }
+    // `Mention: /help отвечает на языке темы` — the label is plan, the sentence
+    // after it is the answer. Drop the label, keep the sentence.
+    if (!row.fenced && PLAN_LABEL.test(row.text) && ownShare(row.text.replace(PLAN_LABEL, ''), want) >= 0.4) {
+      kept.push({ text: row.text.replace(PLAN_LABEL, ''), fenced: false });
+      continue;
+    }
+    kept.push(row);
+  }
+
+  const answer = [];
+  for (let i = 0; i < kept.length; i += 1) {
+    if (!kept[i].fenced && isForeignBlock(kept, i, want)) {
+      dropped += 1;
+      continue;
+    }
+    answer.push(kept[i]);
+  }
+
+  const cleaned = answer.map((row) => row.text).join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '').trimEnd();
   // Never trade an answer for tidiness: if stripping left nothing worth reading
   // (or nothing in the right language), the original goes out.
   if (!cleaned.trim() || !speaksLang(cleaned, want)) {

@@ -111,6 +111,36 @@ test('a plan line is still caught when it is spelled out', () => {
   assert.equal(out.dropped, 1);
 });
 
+test('an English paragraph wedged between Russian ones is dropped', () => {
+  const answer = [
+    'Правила проверил по первоисточнику, не по пересказу.',
+    '',
+    'The clause says the runtime may be called as a tool from another harness, which is the only new permission.',
+    '',
+    'Остальное осталось прежним, включая запрет на прокси.',
+  ].join('\n');
+  const out = scrubReply(answer, 'ru');
+  assert.doesNotMatch(out.text, /The clause says the runtime/);
+  assert.match(out.text, /Правила проверил/);
+  assert.match(out.text, /Остальное осталось прежним/);
+  assert.equal(out.dropped, 1);
+});
+
+test('first person narration of the work is dropped too', () => {
+  const answer = ['Начинаю с проверки.', '', 'I verified the flag in the profile and it is on.', '', 'Дальше по списку.'].join('\n');
+  const out = scrubReply(answer, 'ru');
+  assert.doesNotMatch(out.text, /I verified the flag/);
+  assert.equal(out.dropped, 1);
+});
+
+test('a foreign block with no Russian around it stays, and so does one in code', () => {
+  const tail = ['Готово. Ниже цитата из правил.', '', 'The runtime may be called as a tool from another harness. Nothing else changed in this section.'].join('\n');
+  assert.equal(scrubReply(tail, 'ru').text, tail);
+
+  const fenced = ['Правило звучит так:', '', '```', 'The runtime may be called as a tool from another harness.', '```', '', 'И это всё.'].join('\n');
+  assert.equal(scrubReply(fenced, 'ru').text, fenced);
+});
+
 test('the person can ask for another language and the reply is left alone', () => {
   assert.equal(languageRequest('ответь по-английски, пожалуйста'), 'en');
   assert.equal(languageRequest('please answer in Chinese'), 'zh');
