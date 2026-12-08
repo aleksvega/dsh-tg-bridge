@@ -17,17 +17,30 @@ import { MCP_PLUGIN, parseMcpServers } from './mcp-config.mjs';
 /** The line that marks an entry as the chat's own work. */
 export const CHAT_MARK = '# added from the chat';
 
-/** The YAML block the writer would insert, as text, indented like its neighbours. */
-export function mcpBlock(name, url, { indent = 4 } = {}) {
+/** A YAML scalar in single quotes, where the only escape YAML needs is `''`. */
+const quoted = (text) => `'${String(text).replace(/'/g, "''")}'`;
+
+/**
+ * The YAML block the writer would insert, as text, indented like its neighbours.
+ *
+ * Two shapes, because the host runs two kinds of server: a URL
+ * (`streamable-http`) and a local program (`stdio`) that speaks MCP over its own
+ * stdin and stdout. The command is quoted: a Windows path holds backslashes and
+ * spaces, and an unquoted `C:\Program Files\…` parses as something else.
+ */
+export function mcpBlock(name, url, { indent = 4, command = '', args = [] } = {}) {
   const pad = ' '.repeat(indent);
-  return [
-    `${pad}- id: mcp-${name}`,
-    `${pad}  name: '${MCP_PLUGIN}'`,
-    `${pad}  config:`,
-    `${pad}    transport: streamable-http`,
-    `${pad}    serverName: ${name}`,
-    `${pad}    url: ${url}`,
-  ].join('\n');
+  const lines = [`${pad}- id: mcp-${name}`, `${pad}  name: '${MCP_PLUGIN}'`, `${pad}  config:`];
+  if (command) {
+    lines.push(`${pad}    transport: stdio`, `${pad}    serverName: ${name}`, `${pad}    command: ${quoted(command)}`);
+    if (args.length) {
+      lines.push(`${pad}    args:`);
+      for (const one of args) lines.push(`${pad}      - ${quoted(one)}`);
+    }
+  } else {
+    lines.push(`${pad}    transport: streamable-http`, `${pad}    serverName: ${name}`, `${pad}    url: ${url}`);
+  }
+  return lines.join('\n');
 }
 
 /**
@@ -37,25 +50,37 @@ export function mcpBlock(name, url, { indent = 4 } = {}) {
  * the press that confirms it calls back with `expected` so the write is refused
  * if the file moved between the preview and the press.
  */
-export function withMcpServer({ profile, name, url, expected }) {
+export function withMcpServer({ profile, name, url = '', command = '', args = [], expected }) {
   const path = patchPath(profile);
   const source = read(path);
   if (!source.trim()) return { ok: false, why: 'noProfile' };
   if (typeof expected === 'string' && expected !== source) return { ok: false, why: 'changed' };
+  if (!url && !command) return { ok: false, why: 'noAddress' };
   // Re-parsing first is the guard that keeps a hand-edited, broken file from
   // being extended with a second shape of mistake.
   const before = parseMcpServers(source);
   if (before.some((one) => one.server.toLowerCase() === String(name).toLowerCase())) {
     return { ok: false, why: 'duplicate' };
   }
-  const block = mcpBlock(name, url);
+  const block = mcpBlock(name, url, { command, args });
   const yaml = `${CHAT_MARK}\n- insert:\n${block}`;
   const text = `${source.replace(/\s*$/, '')}\n${yaml}\n`;
   const after = parseMcpServers(text);
   // The proof that the write is well-formed is the parser finding the new entry
   // and every old one — not a regex that agreed with itself.
   if (after.length !== before.length + 1) return { ok: false, why: 'malformed' };
-  if (!after.some((one) => one.server === name)) return { ok: false, why: 'malformed' };
+  const added = after.find((one) => one.server === name);
+  if (!added) return { ok: false, why: 'malformed' };
+  // An entry the parser reads back without its address would load as a server
+  // that answers nothing, so the address has to survive the round trip. The URL
+  // is compared by shape only: the parser redacts a query secret and normalises
+  // a host, and neither is a reason to refuse the write.
+  if (command) {
+    if (added.command !== command || added.transport !== 'stdio') return { ok: false, why: 'malformed' };
+    if (added.args.join('\u0000') !== args.join('\u0000')) return { ok: false, why: 'malformed' };
+  } else if (!added.url || added.transport !== 'streamable-http') {
+    return { ok: false, why: 'malformed' };
+  }
   return { ok: true, text, yaml, path, from: source };
 }
 

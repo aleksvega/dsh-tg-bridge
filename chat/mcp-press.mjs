@@ -108,7 +108,9 @@ export async function handleMcpPress({ data, key, lang, chatId, threadId, messag
     const written = withMcpServer({
       profile: activeProfile,
       name: pending.name,
-      url: pending.url,
+      url: pending.url || '',
+      command: pending.command || '',
+      args: pending.args || [],
       // The bytes the person saw, carried through so the write cannot land on a
       // file that changed after the preview.
       expected: pending.from,

@@ -172,3 +172,40 @@ test('the list card refuses a profile that is not there', async () => {
   });
   assert.match(said[0], /ghost/);
 });
+
+test('a local program is written as stdio, with a path that holds spaces', () => {
+  reset();
+  const command = 'C:\\Program Files\\nodejs\\npx.cmd';
+  const args = ['-y', 'firecrawl-mcp'];
+  const built = withMcpServer({ profile: 'headless', name: 'firecrawl', command, args });
+  assert.equal(built.ok, true);
+  const [server] = parseMcpServers(built.text);
+  assert.equal(server.transport, 'stdio');
+  assert.equal(server.server, 'firecrawl');
+  // The path survived quoting: an unquoted `C:\Program Files\…` would parse as
+  // the program `C:\Program` and the argument `Files\nodejs\npx.cmd`.
+  assert.equal(server.command, command);
+  assert.deepEqual(server.args, args);
+});
+
+test('a second word that is neither an address nor a program is refused', async () => {
+  reset();
+  const { handleMcpCommands } = await import('../control/cmd-mcp.mjs');
+  const said = [];
+  await handleMcpCommands({
+    effective: '/mcp',
+    arg: 'add local example.com/mcp',
+    lang: 'en',
+    key: 'chat:3',
+    profile: 'headless',
+    state: {},
+    config: { profile: 'headless' },
+    log: () => {},
+    reply: async (text) => said.push(text),
+  });
+  // Nothing written, and the answer names both shapes instead of failing later
+  // in the host with "program not found".
+  assert.equal(readFileSync(PATCH, 'utf8'), BASE);
+  assert.match(said.at(-1), /neither an address nor a program/i);
+  assert.match(said.at(-1), /firecrawl-mcp/);
+});

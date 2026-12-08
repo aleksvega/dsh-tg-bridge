@@ -1,5 +1,20 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.9
+
+- **`/mcp add` takes a local program, not only a URL.** A server that runs from
+  the machine — `firecrawl-mcp`, `fastsh`, anything that speaks MCP over its own
+  stdin and stdout — had to be written into the profile by hand, because the
+  command only accepted `https://…`. The second word is now read as an address
+  when it starts with `http`, and as a program otherwise:
+  `/mcp add firecrawl npx -y firecrawl-mcp` previews a `stdio` block, and the
+  press writes it with the same guards as before — a re-read of the file, the
+  duplicate check, and the check that the address survived the round trip. The
+  command is quoted in the YAML, so a path with spaces (`C:\Program Files\…`)
+  stays one program instead of becoming a program and three arguments. A second
+  word that is neither — `example.com/mcp` — is refused with both shapes named,
+  rather than starting nothing and failing later in the host.
+
 ## 1.55.8
 
 - **A step that says nothing no longer takes a row.** The turn card renders what
