@@ -22,4 +22,8 @@ export default {
   'ctrl.file.pathOnly': 'The file is ready: {path}',
   'ctrl.file.caption': 'Last answer \u00b7 {n} characters',
   'ctrl.file.sendFailed': 'Could not send the file ({error}). It is at: {path}',
+  // The menu row, kept with the command's other strings: `ctrl.mjs` is at the
+  // 500-line ceiling the size test enforces, and one file per feature is the
+  // rule that keeps a locale reviewable.
+  'menu.cmd.file': 'The last answer as a .md file: /file',
 };

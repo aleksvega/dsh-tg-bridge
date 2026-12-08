@@ -22,4 +22,8 @@ export default {
   'ctrl.file.pathOnly': '文件已生成：{path}',
   'ctrl.file.caption': '最后一条回答 · {n} 字',
   'ctrl.file.sendFailed': '文件发送失败（{error}）。文件位于：{path}',
+  // The menu row, kept with the command's other strings: `ctrl.mjs` is at the
+  // 500-line ceiling the size test enforces, and one file per feature is the
+  // rule that keeps a locale reviewable.
+  'menu.cmd.file': '把最后一条回答存成 .md 文件：/file',
 };

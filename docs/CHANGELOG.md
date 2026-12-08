@@ -1,5 +1,12 @@
 # CHANGELOG — DSH Telegram bridge
 
+## 1.55.13
+
+- **`/file` is on the phone's command menu**, next to `/rewind`, with a one-line
+  description in all three languages. The command shipped in 1.55.12 without a
+  menu row, which on a phone means a command only `/help` knows about; the menu
+  is the place a person actually looks.
+
 ## 1.55.12
 
 - **An answer can be filed on request — and only on request.** The reply always

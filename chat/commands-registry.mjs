@@ -60,8 +60,8 @@ export const DOCUMENTED_COMMANDS = CONTROL_COMMANDS.filter((name) => !COMMAND_AL
  * exists.
  *
  * Thirty-six rows is not a menu, it is a wall a phone keyboard scrolls through,
- * and a wall cannot answer "which of these do I press". These are the thirteen
- * things a person does from a chat; `/help` still explains every command, and
+ * and a wall cannot answer "which of these do I press". These are the ones a
+ * person does from a chat; `/help` still explains every command, and
  * `/menu` still draws every section as buttons. Hiding a name here costs
  * nothing: nothing was removed, only unadvertised.
  *
@@ -72,5 +72,5 @@ export const DOCUMENTED_COMMANDS = CONTROL_COMMANDS.filter((name) => !COMMAND_AL
  */
 export const MENU_COMMANDS = [
   'new', 'status', 'diff', 'sessions', 'goal', 'tasks', 'model', 'plugins',
-  'settings', 'menu', 'rewind', 'stop', 'help', 'update', 'voice',
+  'settings', 'menu', 'rewind', 'file', 'stop', 'help', 'update', 'voice',
 ];

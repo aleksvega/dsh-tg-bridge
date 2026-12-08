@@ -22,4 +22,8 @@ export default {
   'ctrl.file.pathOnly': 'Файл готов: {path}',
   'ctrl.file.caption': 'Последний ответ · {n} знаков',
   'ctrl.file.sendFailed': 'Отправить файл не вышло ({error}). Он лежит здесь: {path}',
+  // The menu row, kept with the command's other strings: `ctrl.mjs` is at the
+  // 500-line ceiling the size test enforces, and one file per feature is the
+  // rule that keeps a locale reviewable.
+  'menu.cmd.file': 'Последний ответ файлом .md: /file',
 };
